@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24 × 45, one step at a time</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f07b12">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SCool Learning">
+
+<meta name="claude:search" content="A step-by-step animated maths lesson that multiplies 24 by 45 the column way. Each pair of digits being multiplied is circled in its own colour, carries float above, the placeholder zero shows the one-step-left spacing, and the two rows are added in green. Tap Next and Back to move through it, then check the answer with an area box. Like a times-table tutor or long multiplication worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#14182a);--card:light-dark(#ffffff,#1f2540);--ink:light-dark(#1e2233,#f3f1ea);--soft:light-dark(#6b6f80,#a9adc2);--line:light-dark(#1e2233,#e8e6df);
+--o:#f07b12;--b:#2b74f0;--p:#9b3fc6;--g:#14a35a;--ob:light-dark(#fff0e0,#3a2a1a);--bb:light-dark(#e6efff,#1b2a4d);--gb:light-dark(#e3f7ec,#173626);--pb:light-dark(#f4e8fb,#2e1f3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px 16px 4px;max-width:1100px;margin:auto}
+h1{font:700 clamp(30px,6vw,48px)/1.05 Fredoka,sans-serif;margin:0}
+header p{margin:6px 0 0;color:var(--soft)}
+main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border-radius:24px;padding:20px 12px;display:flex;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:repeat(5,clamp(50px,13vw,78px));font:600 clamp(40px,10vw,62px)/1 Fredoka,sans-serif;text-align:center}
+.c{height:clamp(56px,14vw,84px);display:flex;align-items:center;justify-content:center;position:relative}
+.c span{display:inline-flex;width:1.25em;height:1.25em;align-items:center;justify-content:center;border-radius:50%;transition:box-shadow .3s,background .3s}
+.carry{height:clamp(32px,8vw,44px);font-size:.55em}
+.rule{grid-column:1/-1;height:5px;background:var(--line);border-radius:3px;margin:4px 0}
+.hide{visibility:hidden}
+.new span{animation:pop .45s ease-out}
+.ring span{box-shadow:0 0 0 5px var(--rc);background:color-mix(in srgb,var(--rc) 14%,transparent);animation:pulse 1.4s ease-in-out infinite}
+.x{font-family:Nunito,Arial,sans-serif;font-weight:800;font-size:1.1em;margin:0 .15em}
+.o{color:var(--o)}.b{color:var(--b)}.p{color:var(--p)}.g{color:var(--g)}.s{color:var(--soft)}
+.gone{text-decoration:line-through;opacity:.4}
+.dash span{outline:3px dashed var(--b);outline-offset:-3px}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes pulse{50%{box-shadow:0 0 0 9px var(--rc)}}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:24px;padding:20px}
+.big{font:700 clamp(30px,6vw,44px)/1.1 Fredoka,sans-serif;margin:0 0 10px}
+.say{font-size:19px;margin:0}
+.say b{font-weight:700}
+.tag{display:inline-block;font:600 15px Fredoka,sans-serif;padding:3px 12px;border-radius:99px;margin-bottom:10px}
+.nav{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 19px Fredoka,sans-serif;border:0;border-radius:16px;padding:12px 22px;min-height:52px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button.go{background:var(--o);color:#fff;box-shadow:none;flex:1}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:4px solid var(--b);outline-offset:3px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:color-mix(in srgb,var(--soft) 35%,transparent)}
+.dots i.on{background:var(--ink)}
+.area{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;font:600 22px Fredoka,sans-serif;text-align:center;margin-top:12px}
+.area div{padding:14px 4px;border-radius:12px}
+.area .h{background:none;color:var(--soft);padding:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hop{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;background:var(--pb);border-radius:12px;padding:12px 6px;box-shadow:none;min-height:150px}
+.hl{font:700 clamp(24px,4.5vw,32px)/1.2 Fredoka,sans-serif;white-space:nowrap;display:block}
+.hl span{display:inline-block}
+.core{color:var(--g)}
+.z.wait{color:var(--p)}
+.hc{font:600 14px/1.35 Nunito,sans-serif;display:block}
+.hk{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px 0}
+.kc{background:var(--card);border-radius:8px;padding:2px 7px;animation:pop .35s ease-out}
+.kc.last{background:var(--gb);font-weight:800}
+.think{animation:pulse2 .9s ease-in-out infinite}
+@keyframes pulse2{50%{transform:scale(1.2);color:var(--o)}}
+.boxm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;text-align:center;margin-top:12px}.boxm .h{font:600 22px Fredoka,sans-serif;color:var(--soft);padding:6px;align-self:center}
+</style></head><body>
+<header><h1>24 × 45, one step at a time</h1><p>Each colour is one job. Tap <b>Next</b> and watch the circles.</p></header>
+<main>
+<div class="board"><div class="grid" id="g"></div></div>
+<div class="side">
+<div class="card" id="card"></div>
+<div class="nav"><button id="back">← Back</button><button class="go" id="next">Next →</button><button id="again">Start over</button></div>
+<div class="dots" id="dots"></div>
+</div>
+</main>
+<script>
+{
+// grid: 5 columns (sign, thousands, hundreds, tens, ones); rows: carry, top, bottom, rule, row1, row2, rule, answer
+const R=['carry','top','bot','rule','r1','r2','rule','ans'];
+const base={top3:'2',top4:'4',bot0:'×',bot3:'4',bot4:'5'};
+// each step adds cells {id:[value,colourClass,extraClass]}, rings [[id,colour]], text
+const O='var(--o)',B='var(--b)',G='var(--g)',P='var(--p)';
+const S=[
+ {tag:['Get ready','s'],big:'24 × 45',say:'We split one big problem into little jobs. <b class="o">Orange</b> is the 5’s job, <b class="b">blue</b> is the 4’s job, <b class="g">green</b> is adding up.',add:{},ring:[]},
+ {tag:['The 5’s job','o'],big:'<span class="o">5 × 4 = 20</span>',say:'Start at the right. Circle the <b class="o">5</b> and the <b class="o">4</b>: 5 × 4 = 20. Write the <b class="o">0</b> at the bottom. The <b class="p">2</b> floats up and waits.',add:{r14:['0','o'],carry3:['2','p']},ring:[['bot4',O],['top4',O]]},
+ {tag:['The 5’s job','o'],big:'<span class="o">5 × 2 = 10</span> &nbsp;<span class="p">+ 2</span> = 12',say:'Now the <b class="o">5</b> times the <b class="o">2</b>: 5 × 2 = 10. Add the <b class="p">2</b> that was waiting: 10 + 2 = 12. Write <b class="o">12</b>.',add:{r13:['2','o'],r12:['1','o'],carry3:['2','p','gone']},ring:[['bot4',O],['top3',O],['carry3',P]]},
+ {tag:['Spacing','b'],big:'The 4 is really 40',say:'The 5 is done! Now the <b class="b">4</b>. It sits in the tens spot, so it is really 40. Put a <b class="b">0</b> holder in the ones spot first. That pushes the new row <b>one step left</b>.',add:{r24:['0','b','dash'],carry3:['','']},ring:[['bot3',B],['r24',B]]},
+ {tag:['The 4’s job','b'],big:'<span class="b">4 × 4 = 16</span>',say:'Circle the <b class="b">4</b> and the <b class="b">4</b>: 4 × 4 = 16. Write the <b class="b">6</b>. The <b class="p">1</b> floats up and waits.',add:{r23:['6','b'],carry3:['1','p']},ring:[['bot3',B],['top4',B]]},
+ {tag:['The 4’s job','b'],big:'<span class="b">4 × 2 = 8</span> &nbsp;<span class="p">+ 1</span> = 9',say:'Now <b class="b">4</b> times <b class="b">2</b>: 4 × 2 = 8. Add the <b class="p">1</b> that was waiting: 8 + 1 = 9. Write <b class="b">9</b>.',add:{r22:['9','b'],carry3:['1','p','gone']},ring:[['bot3',B],['top3',B],['carry3',P]]},
+ {tag:['Add up','g'],big:'<span class="g">0 + 0 = 0</span>',say:'Both jobs are done. Now add the two rows, right to left. Ones first: 0 + 0 = <b class="g">0</b>.',add:{r20:['+','g'],ans4:['0','g'],carry3:['','']},ring:[['r14',G],['r24',G]]},
+ {tag:['Add up','g'],big:'<span class="g">2 + 6 = 8</span>',say:'Tens: 2 + 6 = <b class="g">8</b>.',add:{ans3:['8','g']},ring:[['r13',G],['r23',G]]},
+ {tag:['Add up','g'],big:'<span class="g">1 + 9 = 10</span>',say:'Hundreds: 1 + 9 = 10. Write the <b class="g">0</b>, and the <b class="g">1</b> slides into the thousands spot.',add:{ans2:['0','g'],ans1:['1','g']},ring:[['r12',G],['r22',G]]},
+ {tag:['Done!','g'],big:'24 × 45 = <span class="g">1080</span>',say:'That’s the answer. Want to check it a different way? Tap Next.',add:{},ring:[['ans1',G],['ans2',G],['ans3',G],['ans4',G]]},
+ {tag:['Check it','p'],big:'The box way',say:'Break 24 into <b>20 + 4</b> and 45 into <b>40 + 5</b>. Tap a box to watch it, or Play all.',area:true,add:{},ring:[]}
+];
+// build cumulative states
+const st=[];let cur={...Object.fromEntries(Object.entries(base).map(([k,v])=>[k,[v,'']]))};
+S.forEach(s=>{cur={...cur,...s.add};st.push(cur)});
+const TT=(fr,en)=>en;
+// ---- box cell animation: front digits smash, zeros hop over ----
+const zsplit=n=>{let z=0;while(n>0&&n%10===0){n/=10;z++}return[n,z]};
+const ZS='<span class="z">0</span>';
+const line0=(a,b)=>{const[da,za]=zsplit(a),[db,zb]=zsplit(b);return `<span class="dA">${da}</span>${ZS.repeat(za)}<span class="op x">×</span><span class="dB">${db}</span>${ZS.repeat(zb)}`};
+const NF=['','dizaines','centaines','milliers','dizaines de mille'],NE=['','tens','hundreds','thousands','ten thousands'];
+const hopCell=(a,b)=>`<button class="hop" data-a="${a}" data-b="${b}"><span class="hl">${line0(a,b)}</span><span class="hc">${TT('Touche pour voir','Tap to watch')}</span></button>`;
+const nap=ms=>new Promise(r=>setTimeout(r,HOPRM?Math.min(ms,150):ms));
+const HOPRM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function hopPlay(el){
+ if(el._busy)return;el._busy=1;
+ const a=+el.dataset.a,b=+el.dataset.b,[da,za]=zsplit(a),[db,zb]=zsplit(b),core=da*db,res=a*b,hl=el.querySelector('.hl'),hc=el.querySelector('.hc');
+ const cap=(fr,en)=>{hc.innerHTML=TT(fr,en)};
+ hl.innerHTML=line0(a,b);cap(`${a} × ${b}`,`${a} × ${b}`);await nap(600);
+ const A=hl.querySelector('.dA'),B=hl.querySelector('.dB'),op=hl.querySelector('.op'),ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect(),mid=(ra.left+ra.right+rb.left+rb.right)/4;
+ const sk=Array.from({length:db},(_,i)=>da*(i+1)).join(', ');
+ [A,B].forEach(E=>E.classList.add('think'));
+ const head=TT(`Combien font ${da} × ${db} ? On compte par ${da}, ${db} fois. Allons-y :`,`What is ${da} × ${db}? Count by ${da}s, ${db} times. Let's do it:`);
+ let ks='';hc.innerHTML=head;await nap(1200);
+ for(let k=1;k<=db;k++){ks+=`<span class="kc${k===db?' last':''}">${TT(`${da*k} = ${k} fois`,`${da*k} = ${k} time${k>1?'s':''}`)}</span>`;hc.innerHTML=head+`<span class="hk">${ks}</span>`;await nap(750)}
+ hc.innerHTML=head+`<span class="hk">${ks}</span>`+TT(`<b>Donc ${da} × ${db} = ${core}.</b>`,`<b>So ${da} × ${db} = ${core}.</b>`);await nap(1600);
+ [A,B].forEach(E=>E.classList.remove('think'));
+ if(!HOPRM){const sm=(E,r)=>E.animate([{transform:'none'},{transform:`translateX(${mid-(r.left+r.right)/2}px) scale(1.4)`,offset:.75},{transform:`translateX(${mid-(r.left+r.right)/2}px) scale(.2)`,opacity:0}],{duration:1100,fill:'forwards',easing:'ease-in'});
+  op.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});sm(A,ra);sm(B,rb);await nap(1150)}
+ else await nap(1200);
+ const old=[...hl.querySelectorAll('.z')].map(z=>z.getBoundingClientRect());
+ hl.innerHTML=`<span class="core">${core}</span>`+ZS.repeat(old.length);
+ const zs=[...hl.querySelectorAll('.z')],sh=za?ra.left-old[0].left:0,d=zs.map((z,i)=>{const r=z.getBoundingClientRect();return[old[i].left-r.left+(i<za?sh:0),old[i].top-r.top]});
+ zs.forEach((z,i)=>{z.classList.add('wait');z.style.transform=`translate(${d[i][0]}px,${d[i][1]}px)`});
+ const CE=hl.querySelector('.core'),cr=CE.getBoundingClientRect(),dxc=zs.length?mid-(cr.left+cr.right)/2:0;CE.style.transform=`translateX(${dxc}px)`;
+ if(!HOPRM)CE.animate([{transform:`translateX(${dxc}px) scale(0)`},{transform:`translateX(${dxc}px) scale(1.5)`},{transform:`translateX(${dxc}px) scale(1)`}],{duration:550});
+ if(!zs.length){cap(`<b class="g">${a} × ${b} = ${res}</b><br>(${sk})`,`<b class="g">${a} × ${b} = ${res}</b><br>(${sk})`);el._busy=0;return}
+ let t1=`<b>${da} × ${db} = ${core}</b>. Mais les zéros attendent encore !`,t2=`<b>${da} × ${db} = ${core}</b>. But the zeros are still waiting!`;
+ if(core%10===0){t1+=` (Le ${core} a déjà son propre zéro. Le zéro tout seul saute quand même !)`;t2+=` (${core} already has its own zero. The lonely zero still hops over!)`}
+ cap(t1,t2);await nap(2200);
+ cap(`On n'oublie pas les partenaires ! Les zéros sautent à côté du ${core}.`,`Don't forget the partners! The zeros hop over to join the ${core}.`);
+ if(!HOPRM){CE.animate([{transform:`translateX(${dxc}px)`},{transform:'none'}],{duration:450,easing:'ease-in-out'})}CE.style.transform='';await nap(470);
+ for(let i=zs.length-1;i>=0;i--){const z=zs[i],[dx,dy]=d[i];
+  if(!HOPRM){z.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx/2}px,${dy-44}px)`},{transform:'none'}],{duration:650,easing:'ease-in-out'});await nap(680)}
+  z.style.transform='';z.classList.remove('wait');await nap(150)}
+ const why=(n,k)=>k?`${n} ${NF[k]}`:`${n}`,whyE=(n,k)=>k?`${n} ${NE[k]}`:`${n}`;
+ cap(`<b class="g">${a} × ${b} = ${res}</b><br>${da} × ${db} = ${core} (${sk})<br>Pourquoi ? ${why(da,za)} × ${why(db,zb)} = ${why(core,za+zb)} = ${res}.`,`<b class="g">${a} × ${b} = ${res}</b><br>${da} × ${db} = ${core} (${sk})<br>Why? ${whyE(da,za)} × ${whyE(db,zb)} = ${whyE(core,za+zb)} = ${res}.`);
+ el._busy=0}
+async function hopAll(root){for(const c of root.querySelectorAll('.hop'))await hopPlay(c)}
+
+let i=0;
+const g=document.getElementById('g'),card=document.getElementById('card'),dots=document.getElementById('dots');
+const back=document.getElementById('back'),next=document.getElementById('next');
+dots.innerHTML=S.map(()=>'<i></i>').join('');
+function draw(prev){
+  const s=S[i],cells=st[i],old=prev==null?{}:st[prev];
+  g.innerHTML=R.map(r=>r==='rule'?'<div class="rule"></div>':[0,1,2,3,4].map(c=>{
+    const id=r+c,v=cells[id],ring=s.ring.find(x=>x[0]===id);
+    const fresh=v&&v[0]&&(!old[id]||old[id][0]!==v[0])&&prev!=null&&prev<i;
+    const cl=['c',r==='carry'?'carry':'',v?v[1]:'',v&&v[2]||'',fresh?'new':'',ring?'ring':''].join(' ');
+    return `<div class="${cl}" ${ring?`style="--rc:${ring[1]}"`:''}><span>${v?v[0]:''}</span></div>`}).join('')).join('');
+  const area=s.area?`<div class="boxm"><div class="h">×</div><div class="h">40</div><div class="h">5</div><div class="h">20</div>${hopCell(20,40)}${hopCell(20,5)}<div class="h">4</div>${hopCell(4,40)}${hopCell(4,5)}</div>
+<div class="nav" style="margin-top:10px"><button class="go" id="pall">Play all</button></div>
+<p class="say" style="margin-top:12px">800 + 100 + 160 + 20 = <b class="g">1080</b>. Same answer. It works!</p>`:'';
+  const tc={o:'var(--ob)',b:'var(--bb)',g:'var(--gb)',p:'color-mix(in srgb,var(--p) 18%,transparent)',s:'color-mix(in srgb,var(--soft) 20%,transparent)'}[s.tag[1]];
+  card.innerHTML=(`<span class="tag ${s.tag[1]}" style="background:${tc}">${s.tag[0]} · step ${i+1} of ${S.length}</span><p class="big">${s.big}</p><p class="say">${s.say}</p>${area}`).replace(/×/g,'<span class="x">×</span>');
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k<=i));
+  back.disabled=i===0;next.disabled=i===S.length-1;
+}
+function go(n){const p=i;i=Math.max(0,Math.min(S.length-1,n));if(i!==p)draw(p)}
+next.addEventListener('click',()=>go(i+1));
+back.addEventListener('click',()=>go(i-1));
+document.getElementById('again').addEventListener('click',()=>{i=0;draw(null)});
+card.addEventListener('click',e=>{const h=e.target.closest('.hop');if(h)hopPlay(h);if(e.target.closest('#pall'))hopAll(card)});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({i}));
+const start=d=>{i=Math.min(S.length-1,(d&&d.i)|0);draw(null)};
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+<p style="text-align:center;margin:0 0 28px"><a href="index.html" style="color:inherit;font-weight:700">← Math corner</a></p>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coin maths</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f07b12">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SCool Learning">
+
+<meta name="claude:search" content="A bilingual French and English maths helper for elementary students with three tabs: what multiplication means (dot arrays, skip counting, turning and splitting), column multiplication for 2-digit by 2-digit and 3-digit by 1-digit with colour-coded animated steps and carries, and perimeter and area (same perimeter different area, same area different perimeter) on a grid with an animated count. Like a homework tutor or interactive worksheet for la multiplication and les mesures.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#14182a);--card:light-dark(#ffffff,#1f2540);--ink:light-dark(#1e2233,#f3f1ea);--soft:light-dark(#6b6f80,#a9adc2);--line:light-dark(#1e2233,#e8e6df);
+--o:#f07b12;--b:#2b74f0;--p:#9b3fc6;--g:#14a35a;--ob:light-dark(#fff0e0,#3a2a1a);--bb:light-dark(#e6efff,#1b2a4d);--gb:light-dark(#e3f7ec,#173626);--pb:light-dark(#f4e8fb,#2e1f3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.lang-en .fr,.lang-fr .en{display:none}
+.x{font-family:Nunito,Arial,sans-serif;font-weight:800;font-size:1.1em;margin:0 .15em}
+h1,h2,.big,button,.tag,.grid,.chip{font-family:Fredoka,Nunito,sans-serif}
+header{max-width:1120px;margin:auto;padding:18px 16px 0;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0}
+nav{max-width:1120px;margin:auto;padding:14px 16px 0;display:flex;gap:8px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border-radius:16px;padding:10px 16px;font:600 18px/1.2 Fredoka,sans-serif;box-shadow:inset 0 0 0 2px transparent}
+nav a.on{box-shadow:inset 0 0 0 3px var(--ink)}
+section{max-width:1120px;margin:auto;padding:14px 16px 36px}
+section[hidden]{display:none}
+h2{font-size:clamp(26px,4.5vw,36px);line-height:1.1;margin:4px 0 4px}
+.lead{margin:0 0 14px;max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:780px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;padding:18px}
+.board{display:flex;justify-content:center;align-items:center;min-height:260px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.chip{font-weight:600;font-size:17px;border:0;border-radius:14px;padding:10px 16px;min-height:48px;cursor:pointer;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);line-height:1.15}
+button.go{background:var(--o);color:#fff;box-shadow:none}
+.chip.on{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,.chip:focus-visible,nav a:focus-visible,input:focus-visible{outline:4px solid var(--b);outline-offset:3px}
+input[type=number]{font:600 24px Fredoka,sans-serif;width:5.2em;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--o);height:36px}
+label{font-weight:700}
+.big{font-size:clamp(28px,5vw,40px);font-weight:700;line-height:1.15;margin:0 0 8px}
+.say{margin:0;font-size:18px}
+.tag{display:inline-block;font-weight:600;font-size:15px;padding:3px 12px;border-radius:99px;margin-bottom:10px}
+.o{color:var(--o)}.b{color:var(--b)}.p{color:var(--p)}.g{color:var(--g)}.s{color:var(--soft)}
+.tip{background:var(--pb);border-radius:16px;padding:12px 14px;margin-top:12px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.dots i{width:13px;height:13px;border-radius:50%;background:color-mix(in srgb,var(--soft) 35%,transparent)}
+.dots i.on{background:var(--ink)}
+.msg{color:#d33;font-weight:700;margin:8px 0 0}
+/* arrays */
+.arr{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.arow{display:flex;gap:8px;align-items:center;border-radius:14px;padding:4px 6px;transition:background .3s}
+.arow.lit{background:var(--ob)}
+.dot{width:var(--d);height:var(--d);border-radius:50%;background:var(--o)}
+.dot.b2{background:var(--b)}
+.cut{width:4px;align-self:stretch;background:var(--ink);border-radius:2px;margin:0 2px}
+.cnt{font:700 22px Fredoka,sans-serif;color:var(--o);min-width:2.2em;margin-left:6px}
+.spin{animation:spin .55s ease-in-out}
+@keyframes spin{50%{transform:rotate(90deg) scale(.7);opacity:.3}}
+/* column grid */
+.grid{display:grid;font-weight:600;text-align:center;font-size:var(--fs);grid-template-columns:repeat(var(--n),var(--cw))}
+.c{height:calc(var(--cw)*1.08);display:flex;align-items:center;justify-content:center}
+.c span{display:inline-flex;width:1.25em;height:1.25em;align-items:center;justify-content:center;border-radius:50%}
+.sm{height:calc(var(--cw)*.6);font-size:.55em}
+.rule{grid-column:1/-1;height:5px;background:var(--line);border-radius:3px;margin:3px 0}
+.new span{animation:pop .45s ease-out}
+.ring span{box-shadow:0 0 0 5px var(--rc);background:color-mix(in srgb,var(--rc) 14%,transparent);animation:pulse 1.4s ease-in-out infinite}
+.gone{text-decoration:line-through;opacity:.4}
+.dash span{outline:3px dashed var(--b);outline-offset:-3px}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes pulse{50%{box-shadow:0 0 0 9px var(--rc)}}
+.boxm{display:grid;gap:6px;font:600 19px Fredoka,sans-serif;text-align:center;margin-top:12px}
+.boxm div{padding:10px 4px;border-radius:12px;background:var(--pb)}
+.boxm .h{background:none;color:var(--soft);padding:4px}
+/* measures */
+svg{width:100%;height:auto;max-height:380px;display:block}
+.sq{fill:var(--bb);stroke:color-mix(in srgb,var(--b) 40%,transparent);stroke-width:1}
+.sq.on{fill:color-mix(in srgb,var(--b) 45%,var(--card))}
+.ed{stroke:color-mix(in srgb,var(--o) 35%,transparent);stroke-width:5;stroke-linecap:round}
+.ed.on{stroke:var(--o);stroke-width:8}
+.sqn{font:600 13px Fredoka,sans-serif;fill:var(--ink);opacity:0;text-anchor:middle;dominant-baseline:central}
+.sqn.on{opacity:1}
+.lbl{font:700 18px Fredoka,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.facts{display:grid;gap:8px;margin:12px 0}
+.fact{border-radius:14px;padding:10px 12px;font-size:18px}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;align-items:center;background:none;box-shadow:none;padding:4px 6px;min-height:40px;text-align:left;font:600 16px Fredoka,sans-serif}
+.bar b{display:block;height:26px;border-radius:8px;background:var(--bb);color:var(--ink);font-size:14px;padding:3px 8px;white-space:nowrap}
+.bar.on{box-shadow:inset 0 0 0 3px var(--ink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hop{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;background:var(--pb);border-radius:12px;padding:12px 6px;box-shadow:none;min-height:150px}
+.hl{font:700 clamp(24px,4.5vw,32px)/1.2 Fredoka,sans-serif;white-space:nowrap;display:block}
+.hl span{display:inline-block}
+.core{color:var(--g)}
+.z.wait{color:var(--p)}
+.hc{font:600 14px/1.35 Nunito,sans-serif;display:block}
+.hk{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px 0}
+.kc{background:var(--card);border-radius:8px;padding:2px 7px;animation:pop .35s ease-out}
+.kc.last{background:var(--gb);font-weight:800}
+.think{animation:pulse2 .9s ease-in-out infinite}
+@keyframes pulse2{50%{transform:scale(1.2);color:var(--o)}}
+</style></head><body>
+<header><h1>Coin maths<span class="en">Math corner</span></h1>
+<div class="row" role="group" aria-label="Language"><button class="chip" id="len">English</button><button class="chip" id="lfr">Français</button></div></header>
+<nav id="nav">
+<a href="#groupes" data-t="groupes">1. Multiplier, c'est quoi ?<span class="en">What is multiplying?</span></a>
+<a href="#colonnes" data-t="colonnes">2. La multiplication en colonnes<span class="en">Column multiplication</span></a>
+<a href="#mesures" data-t="mesures">3. Périmètre et aire<span class="en">Perimeter and area</span></a>
+</nav>
+
+<section id="groupes">
+<h2>Multiplier, c'est faire des groupes égaux<span class="en">Multiplying is making equal groups</span></h2>
+<p class="lead">Choisis combien de rangées, et combien dans chaque rangée.<span class="en">Pick how many rows, and how many in each row.</span></p>
+<div class="two">
+<div class="card board"><div id="arr" class="arr"></div></div>
+<div>
+<div class="card">
+<p class="big" id="asum"></p><p class="say" id="asay"></p>
+<div class="row" style="margin-top:14px"><label>Rangées<span class="en">Rows</span></label><button id="rm" aria-label="fewer rows">−</button><button id="rp" aria-label="more rows">+</button>
+<label style="margin-left:10px">Dans chaque rangée<span class="en">In each row</span></label><button id="cm" aria-label="fewer in each row">−</button><button id="cp" aria-label="more in each row">+</button></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="go" id="skip">Compter par bonds<span class="en">Skip count</span></button>
+<button id="turn">Tourner<span class="en">Turn it</span></button>
+<button id="split">Couper<span class="en">Split it</span></button></div>
+<div class="tip" id="atip"></div>
+</div></div>
+</section>
+
+<section id="colonnes" hidden>
+<h2>La multiplication en colonnes<span class="en">Column multiplication</span></h2>
+<p class="lead">Essaie d'abord sur papier. Ensuite, appuie sur <b>Suivant</b> pour vérifier, une étape à la fois.<span class="en">Try it on paper first. Then tap Next to check, one step at a time.</span></p>
+<div class="row" style="margin-bottom:12px">
+<button class="chip" id="m22">2 chiffres × 2 chiffres<span class="en">2-digit × 2-digit</span></button>
+<button class="chip" id="m31">3 chiffres × 1 chiffre<span class="en">3-digit × 1-digit</span></button>
+<input type="number" id="nt" min="10" max="999" aria-label="top number"><span class="big x" style="margin:0">×</span><input type="number" id="nb" min="1" max="99" aria-label="bottom number">
+<button id="show">Montrer<span class="en">Show</span></button>
+<button id="rnd">Nouveau problème<span class="en">New problem</span></button></div>
+<p class="msg" id="cmsg"></p>
+<div class="two">
+<div class="card board"><div class="grid" id="cg"></div></div>
+<div>
+<div class="card" id="ccard"></div>
+<div class="row" style="margin-top:12px"><button id="cback">← Retour<span class="en">Back</span></button><button class="go" id="cnext" style="flex:1">Suivant →<span class="en">Next</span></button><button id="cagain">Recommencer<span class="en">Start over</span></button></div>
+<div class="dots" id="cdots"></div>
+<div class="tip">Les couleurs : <b class="o">orange</b> = le chiffre des unités travaille, <b class="b">bleu</b> = le chiffre des dizaines travaille, <b class="p">violet</b> = la retenue, <b class="g">vert</b> = on additionne.<span class="en">Colours: orange = the ones digit's job, blue = the tens digit's job, purple = the carry, green = adding up.</span></div>
+</div></div>
+</section>
+
+<section id="mesures" hidden>
+<h2>Le périmètre, c'est la clôture. L'aire, c'est le jardin.<span class="en">Perimeter is the fence. Area is the garden inside.</span></h2>
+<p class="lead"><b class="o">Périmètre</b> = la distance tout autour (en unités). <b class="b">Aire</b> = le nombre de carrés à l'intérieur (en unités carrées).<span class="en">Perimeter = the distance all the way around (units). Area = how many squares fit inside (square units).</span></p>
+<div class="row" style="margin-bottom:10px">
+<button class="chip" id="mp">Même périmètre, aire différente<span class="en">Same perimeter, different area</span></button>
+<button class="chip" id="ma">Même aire, périmètre différent<span class="en">Same area, different perimeter</span></button></div>
+<div class="row" id="vals" style="margin-bottom:10px"></div>
+<div class="two">
+<div class="card"><svg id="sv" role="img" aria-label="rectangle on a grid"></svg>
+<label for="kr" style="display:block;margin-top:10px">Change la forme<span class="en">Change the shape</span></label>
+<input type="range" id="kr" min="0" max="1" value="0">
+<div class="row"><button class="go" id="cper">Compter le tour<span class="en">Count around</span></button><button id="care">Compter les carrés<span class="en">Count the squares</span></button></div>
+</div>
+<div>
+<div class="card"><div class="facts" id="facts"></div><div class="tip" id="mtip"></div></div>
+<div class="card" style="margin-top:12px"><b id="btitle"></b><div class="bars" id="bars"></div></div>
+</div></div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const st={tab:'groupes',lang:'en',A:{r:3,c:4},B:{mode:'22',T:24,Bn:45,i:0},C:{mode:'p',val:20,k:2}};
+try{const e=localStorage.getItem('coin-lang');if(e==='fr')st.lang='fr'}catch(_){}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const X=t=>String(t).replace(/×/g,'<span class="x">×</span>');
+const T2=(fr,en)=>`<span class="fr">${X(fr)}</span><span class="en">${X(en)}</span>`;
+// wrap the static French text (everything before a .en span) in .fr
+document.querySelectorAll('.en').forEach(e=>{const f=document.createElement('span');f.className='fr';while(e.parentNode.firstChild!==e)f.appendChild(e.parentNode.firstChild);e.parentNode.insertBefore(f,e)});
+let timer=null;const stop=()=>{clearInterval(timer);timer=null};
+
+/* ---------- tabs + English ---------- */
+function setEn(){document.body.className='lang-'+st.lang;document.documentElement.lang=st.lang;$('len').classList.toggle('on',st.lang==='en');$('lfr').classList.toggle('on',st.lang==='fr');try{localStorage.setItem('coin-lang',st.lang)}catch(_){}}
+$('len').addEventListener('click',()=>{st.lang='en';setEn()});$('lfr').addEventListener('click',()=>{st.lang='fr';setEn()});
+function route(){const h=location.hash.slice(1);if(['groupes','colonnes','mesures'].includes(h))st.tab=h;
+ ['groupes','colonnes','mesures'].forEach(t=>{$(t).hidden=t!==st.tab});
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===st.tab));stop()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* ---------- 1. arrays ---------- */
+let split=false;
+function drawA(lit=-1){
+ const {r,c}=st.A,d=Math.max(16,Math.min(40,Math.floor(300/Math.max(r,c))));
+ $('arr').style.setProperty('--d',d+'px');
+ $('arr').innerHTML=Array.from({length:r},(_,y)=>`<div class="arow ${y<=lit?'lit':''}">${Array.from({length:c},(_,x)=>(split&&x===5?'<i class="cut"></i>':'')+`<i class="dot ${split&&x>=5?'b2':''}"></i>`).join('')}<span class="cnt">${y<=lit?(y+1)*c:''}</span></div>`).join('');
+ $('asum').innerHTML=X(`<span class="o">${r} × ${c} = ${r*c}</span>`);
+ $('asay').innerHTML=T2(`${r} rangée${r>1?'s':''} de ${c}, ça fait ${r*c} en tout.`,`${r} row${r>1?'s':''} of ${c} makes ${r*c} altogether.`);
+ let tip=T2(`<b>Astuce :</b> appuie sur « Tourner ». ${c} × ${r} donne aussi ${r*c} ! L'ordre ne change pas la réponse.`,`Tip: tap "Turn it". ${c} × ${r} is also ${r*c}! The order doesn't change the answer.`);
+ if(split&&c>5)tip=T2(`<b>Couper aide :</b> ${r} × ${c} = <span class="o">${r} × 5</span> + <span class="b">${r} × ${c-5}</span> = ${r*5} + ${r*(c-5)} = ${r*c}. Deux petits calculs faciles au lieu d'un gros.`,`Splitting helps: ${r} × ${c} = <span class="o">${r} × 5</span> + <span class="b">${r} × ${c-5}</span> = ${r*5} + ${r*(c-5)} = ${r*c}. Two easy little sums instead of one big one.`);
+ else if(split)tip=T2(`Ajoute plus de 5 dans chaque rangée pour pouvoir couper.`,`Put more than 5 in each row so it can be split.`);
+ $('atip').innerHTML=tip;
+}
+const clamp=v=>Math.max(1,Math.min(10,v));
+[['rm','r',-1],['rp','r',1],['cm','c',-1],['cp','c',1]].forEach(([id,k,dv])=>$(id).addEventListener('click',()=>{stop();st.A[k]=clamp(st.A[k]+dv);drawA()}));
+$('skip').addEventListener('click',()=>{stop();if(reduce){drawA(st.A.r-1);return}let y=0;drawA(0);timer=setInterval(()=>{y++;if(y>=st.A.r){stop();return}drawA(y)},800)});
+$('turn').addEventListener('click',()=>{stop();const a=$('arr');a.classList.remove('spin');void a.offsetWidth;a.classList.add('spin');setTimeout(()=>{const {r,c}=st.A;st.A={r:c,c:r};drawA()},reduce?0:270)});
+$('split').addEventListener('click',()=>{stop();split=!split;if(split&&st.A.c<=5)st.A.c=7;drawA()});
+
+/* ---------- 2. column multiplication ---------- */
+const PF=['unités','dizaines','centaines','milliers','dizaines de mille'],PE=['ones','tens','hundreds','thousands','ten thousands'];
+const CV={o:'var(--o)',b:'var(--b)',g:'var(--g)',p:'var(--p)'};
+let CS=null;
+function build(T,Bn){
+ const t=[...String(T)].map(Number).reverse(),b=[...String(Bn)].map(Number).reverse(),tl=t.length,bl=b.length,ans=T*Bn;
+ let W=Math.max(tl,bl,String(ans).length);b.forEach((d,j)=>{W=Math.max(W,Math.max(String(d*T).length,tl)+j)});
+ const id=(r,p)=>r+'_'+(W-p);
+ const rows=['carry','top','bot','rule'].concat(bl>1?['ac']:[],['p0'],bl>1?['p1','rule','ans']:[]);
+ const base={};t.forEach((d,p)=>base[id('top',p)]=[d,'']);b.forEach((d,p)=>base[id('bot',p)]=[d,'']);base['bot_0']=['×',''];
+ const S=[{tag:[T2('On commence','Get ready'),'s'],big:`${T} × ${Bn}`,say:T2(`On coupe un gros problème en petits travaux. On commence toujours à droite, avec les unités.`,`We cut one big problem into little jobs. Always start on the right, with the ones.`),add:{},ring:[]}];
+ const dig=[{},{}];const C=['o','b'];
+ for(let j=0;j<bl;j++){
+  const d=b[j],c=C[j],r='p'+j;
+  if(j>0){const add={};for(let p=0;p<=tl;p++)add[id('carry',p)]=['',''];
+   for(let p=0;p<j;p++){add[id(r,p)]=['0',c,'dash'];dig[j][p]=0}
+   S.push({tag:[T2('Le zéro qui garde la place','The holder zero'),c],big:T2(`Le ${d} vaut ${d*10}`,`The ${d} is really ${d*10}`),say:T2(`Le chiffre des unités a fini ! Maintenant le <b class="${c}">${d}</b>. Il est à la place des dizaines, alors il vaut ${d*10}. J'écris un <b class="${c}">0</b> à la place des unités : il garde la place. Ma nouvelle rangée commence <b>un pas à gauche</b>.`,`The ones digit is done! Now the ${d}. It sits in the tens place, so it is really ${d*10}. Write a 0 in the ones place to hold it. The new row starts one step to the left.`),add,ring:[[id('bot',j),CV[c]],[id(r,0),CV[c]]]});}
+  let carry=0;
+  for(let i=0;i<tl;i++){
+   const add={},td=t[i],prod=d*td,cu=carry,tot=prod+cu,ring=[[id('bot',j),CV[c]],[id('top',i),CV[c]]];
+   if(cu){ring.push([id('carry',i),CV.p]);add[id('carry',i)]=[cu,'p','gone']}
+   let fr=`Je multiplie <b class="${c}">${d} × ${td} = ${prod}</b>.`,en=`Multiply ${d} × ${td} = ${prod}.`;
+   if(cu){fr+=` J'ajoute la retenue : ${prod} + <b class="p">${cu}</b> = ${tot}.`;en+=` Add the carry: ${prod} + ${cu} = ${tot}.`}
+   if(i===tl-1){[...String(tot)].reverse().forEach((ch,k)=>{add[id(r,i+j+k)]=[ch,c];dig[j][i+j+k]=+ch});fr+=` C'est le dernier chiffre, alors j'écris <b class="${c}">${tot}</b> au complet.`;en+=` It's the last digit, so write all of ${tot}.`;carry=0}
+   else{const w=tot%10,nc=Math.floor(tot/10);add[id(r,i+j)]=[w,c];dig[j][i+j]=w;
+    if(nc){add[id('carry',i+1)]=[nc,'p'];fr+=` J'écris le <b class="${c}">${w}</b>. Je retiens <b class="p">${nc}</b> : il attend au-dessus des ${PF[i+1]}.`;en+=` Write the ${w}. Carry the ${nc}: it waits above the ${PE[i+1]}.`}
+    else{fr+=` J'écris le <b class="${c}">${w}</b>. Rien à retenir.`;en+=` Write the ${w}. Nothing to carry.`}
+    carry=nc}
+   S.push({tag:[T2(`Le travail du ${d}`,`The ${d}'s job`),c],big:`<span class="${c}">${d} × ${td} = ${prod}</span>`+(cu?` <span class="p">+ ${cu}</span> = ${tot}`:''),say:T2(fr,en),add,ring});
+  }
+ }
+ if(bl>1){let ac=0,first=true;
+  for(let p=0;p<W;p++){const a=dig[0][p],bb=dig[1][p];if(a===undefined&&bb===undefined&&!ac)continue;
+   const add={},ring=[];if(first){add['p1_0']=['+','g'];for(let q=0;q<=tl;q++)add[id('carry',q)]=['','']}
+   const parts=[];if(a!==undefined){parts.push(a);ring.push([id('p0',p),CV.g])}if(bb!==undefined){parts.push(bb);ring.push([id('p1',p),CV.g])}
+   if(ac){parts.push(ac);ring.push([id('ac',p),CV.g])}
+   const sum=parts.reduce((s,x)=>s+x,0),w=sum%10,nc=Math.floor(sum/10);add[id('ans',p)]=[w,'g'];if(nc)add[id('ac',p+1)]=[nc,'g'];
+   const P=PF[p][0].toUpperCase()+PF[p].slice(1),Pe=PE[p][0].toUpperCase()+PE[p].slice(1);
+   let fr=(first?`J'additionne les deux rangées, de droite à gauche. `:'')+`${P} : ${parts.join(' + ')} = ${sum}.`,en=(first?'Add the two rows, right to left. ':'')+`${Pe}: ${parts.join(' + ')} = ${sum}.`;
+   if(nc){fr+=` J'écris ${w}, je retiens ${nc}.`;en+=` Write ${w}, carry ${nc}.`}
+   S.push({tag:[T2("J'additionne",'Add up'),'g'],big:`<span class="g">${parts.join(' + ')} = ${sum}</span>`,say:T2(fr,en),add,ring});ac=nc;first=false}
+ }
+ const ar=bl>1?'ans':'p0',an=String(ans).length;
+ S.push({tag:[T2('Réponse','Answer'),'g'],big:`${T} × ${Bn} = <span class="g">${ans}</span>`,say:T2(`Bravo ! Compare avec ta feuille. Pour être sûr·e, appuie sur Suivant et vérifie avec la boîte.`,`Great! Compare with your paper. To be sure, tap Next and check with the box.`),add:{},ring:Array.from({length:an},(_,p)=>[id(ar,p),CV.g])});
+ const tp=t.map((d,p)=>d*10**p).filter(Boolean).reverse(),bp=b.map((d,p)=>d*10**p).filter(Boolean).reverse();
+ S.push({tag:[T2('Vérifie avec la boîte','Check with the box'),'p'],big:T2('La méthode de la boîte','The box way'),say:T2(`Je sépare ${T} en ${tp.join(' + ')} et ${Bn} en ${bp.join(' + ')}. Je multiplie chaque paire, puis j'additionne tout.`,`Break ${T} into ${tp.join(' + ')} and ${Bn} into ${bp.join(' + ')}. Multiply each pair, then add them all up.`),box:{tp,bp,ans},add:{},ring:[]});
+ const states=[];let cur={};Object.entries(base).forEach(([k,v])=>cur[k]=v);S.forEach(s=>{cur={...cur,...s.add};states.push(cur)});
+ return {S,states,rows,W};
+}
+function drawC(prev){
+ const {S,states,rows,W}=CS,i=st.B.i,s=S[i],cells=states[i],old=prev==null?null:states[prev];
+ const g=$('cg'),cw=Math.min(76,Math.floor((Math.min(innerWidth-48,560))/(W+1)));
+ g.style.setProperty('--n',W+1);g.style.setProperty('--cw',cw+'px');g.style.setProperty('--fs',Math.round(cw*.78)+'px');
+ g.innerHTML=rows.map(r=>r==='rule'?'<div class="rule"></div>':Array.from({length:W+1},(_,c)=>{
+  const id=r+'_'+c,v=cells[id],ring=s.ring.find(x=>x[0]===id),fresh=old&&prev<i&&v&&v[0]!==''&&(!old[id]||old[id][0]!==v[0]);
+  return `<div class="${['c',r==='carry'||r==='ac'?'sm':'',v?v[1]:'',v&&v[2]||'',fresh?'new':'',ring?'ring':''].join(' ')}"${ring?` style="--rc:${ring[1]}"`:''}><span>${v?X(v[0]):''}</span></div>`}).join('')).join('');
+ let box='';if(s.box){const {tp,bp,ans}=s.box;const prods=[];tp.forEach(a=>bp.forEach(x=>prods.push(a*x)));
+  box=`<div class="boxm" style="grid-template-columns:auto repeat(${bp.length},minmax(0,1fr))"><div class="h">${X('×')}</div>${bp.map(x=>`<div class="h">${x}</div>`).join('')}${tp.map(a=>`<div class="h">${a}</div>${bp.map(x=>`<div style="background:none;padding:0">${hopCell(a,x)}</div>`).join('')}`).join('')}</div><div class="row" style="margin-top:10px"><button class="go" id="pall">${T2('Tout jouer','Play all')}</button></div><p class="say" style="margin-top:10px">${prods.join(' + ')} = <b class="g">${ans}</b>. ${T2('Même réponse ! Ça marche.','Same answer! It works.')}</p>`}
+ const tc={o:'var(--ob)',b:'var(--bb)',g:'var(--gb)',p:'var(--pb)',s:'color-mix(in srgb,var(--soft) 20%,transparent)'}[s.tag[1]];
+ $('ccard').innerHTML=X(`<span class="tag ${s.tag[1]}" style="background:${tc}">${s.tag[0]}</span><p class="big">${s.big}</p><p class="say">${s.say}</p>${box}<p class="s" style="margin:10px 0 0;font-size:14px">${T2(`Étape ${i+1} sur ${S.length}`,`Step ${i+1} of ${S.length}`)}</p>`);
+ $('cdots').innerHTML=S.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');
+ $('cback').disabled=i===0;$('cnext').disabled=i===S.length-1;
+ $('m22').classList.toggle('on',st.B.mode==='22');$('m31').classList.toggle('on',st.B.mode==='31');
+}
+function loadC(keep){const {T,Bn}=st.B;$('nt').value=T;$('nb').value=Bn;CS=build(T,Bn);if(!keep)st.B.i=0;st.B.i=Math.min(st.B.i,CS.S.length-1);drawC(null)}
+function goC(n){const p=st.B.i;st.B.i=Math.max(0,Math.min(CS.S.length-1,n));if(p!==st.B.i)drawC(p)}
+$('cnext').addEventListener('click',()=>goC(st.B.i+1));$('cback').addEventListener('click',()=>goC(st.B.i-1));
+$('ccard').addEventListener('click',e=>{const h=e.target.closest('.hop');if(h)hopPlay(h);if(e.target.closest('#pall'))hopAll($('ccard'))});
+$('cagain').addEventListener('click',()=>{st.B.i=0;drawC(null)});
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function rnd(){if(st.B.mode==='22'){st.B.T=R(12,98);st.B.Bn=R(12,98)}else{st.B.T=R(102,989);st.B.Bn=R(2,9)}$('cmsg').textContent='';loadC()}
+$('m22').addEventListener('click',()=>{st.B.mode='22';rnd()});$('m31').addEventListener('click',()=>{st.B.mode='31';rnd()});
+$('rnd').addEventListener('click',rnd);
+$('show').addEventListener('click',()=>{const T=+$('nt').value,Bn=+$('nb').value;
+ if(!Number.isInteger(T)||!Number.isInteger(Bn)||T<10||T>999||Bn<1||Bn>99){$('cmsg').innerHTML=T2('Le nombre du haut : de 10 à 999. Le nombre du bas : de 1 à 99.','Top number: 10 to 999. Bottom number: 1 to 99.');return}
+ $('cmsg').textContent='';st.B.T=T;st.B.Bn=Bn;st.B.mode=Bn>9?'22':'31';loadC()});
+addEventListener('keydown',e=>{if(st.tab!=='colonnes'||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')goC(st.B.i+1);if(e.key==='ArrowLeft')goC(st.B.i-1)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>CS&&drawC(null),150)});
+
+const TT=T2;
+// ---- box cell animation: front digits smash, zeros hop over ----
+const zsplit=n=>{let z=0;while(n>0&&n%10===0){n/=10;z++}return[n,z]};
+const ZS='<span class="z">0</span>';
+const line0=(a,b)=>{const[da,za]=zsplit(a),[db,zb]=zsplit(b);return `<span class="dA">${da}</span>${ZS.repeat(za)}<span class="op x">×</span><span class="dB">${db}</span>${ZS.repeat(zb)}`};
+const NF=['','dizaines','centaines','milliers','dizaines de mille'],NE=['','tens','hundreds','thousands','ten thousands'];
+const hopCell=(a,b)=>`<button class="hop" data-a="${a}" data-b="${b}"><span class="hl">${line0(a,b)}</span><span class="hc">${TT('Touche pour voir','Tap to watch')}</span></button>`;
+const nap=ms=>new Promise(r=>setTimeout(r,HOPRM?Math.min(ms,150):ms));
+const HOPRM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function hopPlay(el){
+ if(el._busy)return;el._busy=1;
+ const a=+el.dataset.a,b=+el.dataset.b,[da,za]=zsplit(a),[db,zb]=zsplit(b),core=da*db,res=a*b,hl=el.querySelector('.hl'),hc=el.querySelector('.hc');
+ const cap=(fr,en)=>{hc.innerHTML=TT(fr,en)};
+ hl.innerHTML=line0(a,b);cap(`${a} × ${b}`,`${a} × ${b}`);await nap(600);
+ const A=hl.querySelector('.dA'),B=hl.querySelector('.dB'),op=hl.querySelector('.op'),ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect(),mid=(ra.left+ra.right+rb.left+rb.right)/4;
+ const sk=Array.from({length:db},(_,i)=>da*(i+1)).join(', ');
+ [A,B].forEach(E=>E.classList.add('think'));
+ const head=TT(`Combien font ${da} × ${db} ? On compte par ${da}, ${db} fois. Allons-y :`,`What is ${da} × ${db}? Count by ${da}s, ${db} times. Let's do it:`);
+ let ks='';hc.innerHTML=head;await nap(1200);
+ for(let k=1;k<=db;k++){ks+=`<span class="kc${k===db?' last':''}">${TT(`${da*k} = ${k} fois`,`${da*k} = ${k} time${k>1?'s':''}`)}</span>`;hc.innerHTML=head+`<span class="hk">${ks}</span>`;await nap(750)}
+ hc.innerHTML=head+`<span class="hk">${ks}</span>`+TT(`<b>Donc ${da} × ${db} = ${core}.</b>`,`<b>So ${da} × ${db} = ${core}.</b>`);await nap(1600);
+ [A,B].forEach(E=>E.classList.remove('think'));
+ if(!HOPRM){const sm=(E,r)=>E.animate([{transform:'none'},{transform:`translateX(${mid-(r.left+r.right)/2}px) scale(1.4)`,offset:.75},{transform:`translateX(${mid-(r.left+r.right)/2}px) scale(.2)`,opacity:0}],{duration:1100,fill:'forwards',easing:'ease-in'});
+  op.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});sm(A,ra);sm(B,rb);await nap(1150)}
+ else await nap(1200);
+ const old=[...hl.querySelectorAll('.z')].map(z=>z.getBoundingClientRect());
+ hl.innerHTML=`<span class="core">${core}</span>`+ZS.repeat(old.length);
+ const zs=[...hl.querySelectorAll('.z')],sh=za?ra.left-old[0].left:0,d=zs.map((z,i)=>{const r=z.getBoundingClientRect();return[old[i].left-r.left+(i<za?sh:0),old[i].top-r.top]});
+ zs.forEach((z,i)=>{z.classList.add('wait');z.style.transform=`translate(${d[i][0]}px,${d[i][1]}px)`});
+ const CE=hl.querySelector('.core'),cr=CE.getBoundingClientRect(),dxc=zs.length?mid-(cr.left+cr.right)/2:0;CE.style.transform=`translateX(${dxc}px)`;
+ if(!HOPRM)CE.animate([{transform:`translateX(${dxc}px) scale(0)`},{transform:`translateX(${dxc}px) scale(1.5)`},{transform:`translateX(${dxc}px) scale(1)`}],{duration:550});
+ if(!zs.length){cap(`<b class="g">${a} × ${b} = ${res}</b><br>(${sk})`,`<b class="g">${a} × ${b} = ${res}</b><br>(${sk})`);el._busy=0;return}
+ let t1=`<b>${da} × ${db} = ${core}</b>. Mais les zéros attendent encore !`,t2=`<b>${da} × ${db} = ${core}</b>. But the zeros are still waiting!`;
+ if(core%10===0){t1+=` (Le ${core} a déjà son propre zéro. Le zéro tout seul saute quand même !)`;t2+=` (${core} already has its own zero. The lonely zero still hops over!)`}
+ cap(t1,t2);await nap(2200);
+ cap(`On n'oublie pas les partenaires ! Les zéros sautent à côté du ${core}.`,`Don't forget the partners! The zeros hop over to join the ${core}.`);
+ if(!HOPRM){CE.animate([{transform:`translateX(${dxc}px)`},{transform:'none'}],{duration:450,easing:'ease-in-out'})}CE.style.transform='';await nap(470);
+ for(let i=zs.length-1;i>=0;i--){const z=zs[i],[dx,dy]=d[i];
+  if(!HOPRM){z.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx/2}px,${dy-44}px)`},{transform:'none'}],{duration:650,easing:'ease-in-out'});await nap(680)}
+  z.style.transform='';z.classList.remove('wait');await nap(150)}
+ const why=(n,k)=>k?`${n} ${NF[k]}`:`${n}`,whyE=(n,k)=>k?`${n} ${NE[k]}`:`${n}`;
+ cap(`<b class="g">${a} × ${b} = ${res}</b><br>${da} × ${db} = ${core} (${sk})<br>Pourquoi ? ${why(da,za)} × ${why(db,zb)} = ${why(core,za+zb)} = ${res}.`,`<b class="g">${a} × ${b} = ${res}</b><br>${da} × ${db} = ${core} (${sk})<br>Why? ${whyE(da,za)} × ${whyE(db,zb)} = ${whyE(core,za+zb)} = ${res}.`);
+ el._busy=0}
+async function hopAll(root){for(const c of root.querySelectorAll('.hop'))await hopPlay(c)}
+
+/* ---------- 3. perimeter and area ---------- */
+const VALS={p:[12,16,20,24],a:[12,16,24,36]};
+function shapes(){const {mode,val}=st.C,out=[];if(mode==='p'){const h=val/2;for(let w=1;w<=h-w;w++)out.push([h-w,w])}else{for(let w=1;w*w<=val;w++)if(val%w===0)out.push([val/w,w])}return out}
+let edges=[],cellsEl=[];
+function drawM(){
+ stop();const {mode,val}=st.C,sh=shapes();st.C.k=Math.min(st.C.k,sh.length-1);const [L,l]=sh[st.C.k],P=2*(L+l),A=L*l;
+ $('mp').classList.toggle('on',mode==='p');$('ma').classList.toggle('on',mode==='a');
+ $('vals').innerHTML=`<b style="margin-right:6px">${mode==='p'?T2('Périmètre :','Perimeter:'):T2('Aire :','Area:')}</b>`+VALS[mode].map(v=>`<button class="chip ${v===val?'on':''}" data-v="${v}">${v}</button>`).join('');
+ const kr=$('kr');kr.max=sh.length-1;kr.value=st.C.k;
+ const maxL=Math.max(...sh.map(s=>s[0])),u=Math.max(14,Math.min(34,Math.floor(560/maxL))),pad=34,wv=maxL*u+pad*2,hv=Math.max(...sh.map(s=>s[1]))*u+pad*2,x0=pad,y0=pad;
+ let svg='';
+ for(let y=0;y<l;y++)for(let x=0;x<L;x++)svg+=`<rect class="sq" x="${x0+x*u}" y="${y0+y*u}" width="${u}" height="${u}"/><text class="sqn" x="${x0+x*u+u/2}" y="${y0+y*u+u/2}">${y*L+x+1}</text>`;
+ const seg=[];for(let x=0;x<L;x++)seg.push([x,0,x+1,0]);for(let y=0;y<l;y++)seg.push([L,y,L,y+1]);for(let x=L;x>0;x--)seg.push([x,l,x-1,l]);for(let y=l;y>0;y--)seg.push([0,y,0,y-1]);
+ svg+=seg.map(s=>`<line class="ed" x1="${x0+s[0]*u}" y1="${y0+s[1]*u}" x2="${x0+s[2]*u}" y2="${y0+s[3]*u}"/>`).join('');
+ svg+=`<text class="lbl" x="${x0+L*u/2}" y="${y0-16}">${L}</text><text class="lbl" x="${x0-16}" y="${y0+l*u/2}">${l}</text>`;
+ const sv=$('sv');sv.setAttribute('viewBox',`0 0 ${wv} ${hv}`);sv.innerHTML=svg;
+ edges=[...sv.querySelectorAll('.ed')];cellsEl=[...sv.querySelectorAll('.sq')].map((r,i)=>[r,sv.querySelectorAll('.sqn')[i]]);
+ if(u<22)sv.querySelectorAll('.sqn').forEach(t=>t.style.fontSize='9px');
+ $('facts').innerHTML=`<div class="fact" style="background:var(--gb)">${T2(`Longueur <b>${L}</b> · Largeur <b>${l}</b>`,`Length ${L} · Width ${l}`)}</div>
+<div class="fact" style="background:var(--ob)"><b class="o">${T2('Périmètre','Perimeter')}</b> = ${L} + ${l} + ${L} + ${l} = <b class="o">${P} ${T2('unités','units')}</b></div>
+<div class="fact" style="background:var(--bb)"><b class="b">${T2('Aire','Area')}</b> = ${L} × ${l} = <b class="b">${A} ${T2('unités carrées','square units')}</b></div>`;
+ const isSq=L===l;
+ $('mtip').innerHTML=mode==='p'?T2(`<b>Même clôture, jardin différent !</b> Tous ces rectangles ont un périmètre de ${val}. ${isSq?'Celui-ci est un carré : c\'est lui qui a la plus grande aire.':'Plus la forme ressemble à un carré, plus l\'aire est grande. Long et mince = petite aire.'}`,`Same fence, different garden! Every one of these has a perimeter of ${val}. ${isSq?'This one is a square: it has the biggest area.':'The closer to a square, the bigger the area. Long and thin = small area.'}`)
+  :T2(`<b>Même jardin, clôture différente !</b> Tous ces rectangles ont ${val} carrés. ${L>=6*l?'Celui-ci est long et mince : il a besoin de la plus longue clôture.':'Long et mince = plus grand périmètre. Plus c\'est carré, plus la clôture est courte.'}`,`Same garden, different fence! Every one of these has ${val} squares. ${L>=6*l?'This one is long and thin: it needs the longest fence.':'Long and thin = longest fence. The closer to a square, the shorter the fence.'}`);
+ const vals=sh.map(([a,b])=>mode==='p'?a*b:2*(a+b)),mx=Math.max(...vals);
+ $('btitle').innerHTML=mode==='p'?T2('Toutes les formes : leur aire','Every shape: its area'):T2('Toutes les formes : leur périmètre','Every shape: its perimeter');
+ $('bars').innerHTML=sh.map(([a,b],k)=>`<button class="bar ${k===st.C.k?'on':''}" data-k="${k}">${a} × ${b}<b style="width:${Math.max(18,vals[k]/mx*100)}%;background:${mode==='p'?'var(--bb)':'var(--ob)'}">${vals[k]}</b></button>`).join('');
+}
+$('vals').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;st.C.val=+b.dataset.v;st.C.k=0;drawM()});
+$('bars').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.C.k=+b.dataset.k;drawM()});
+$('kr').addEventListener('input',e=>{st.C.k=+e.target.value;drawM()});
+$('mp').addEventListener('click',()=>{st.C={mode:'p',val:20,k:2};drawM()});$('ma').addEventListener('click',()=>{st.C={mode:'a',val:24,k:0};drawM()});
+function anim(list,on,label){stop();list.forEach(x=>on(x,false));if(reduce){list.forEach(x=>on(x,true));label(list.length);return}let k=0;timer=setInterval(()=>{if(k>=list.length){stop();return}on(list[k],true);k++;label(k)},list.length>30?120:280)}
+$('cper').addEventListener('click',()=>{cellsEl.forEach(([r,t])=>{r.classList.remove('on');t.classList.remove('on')});anim(edges,(e,v)=>e.classList.toggle('on',v),k=>{$('facts').children[1].querySelector('.o:last-child').innerHTML=`${k} ${T2('unités','units')}`})});
+$('care').addEventListener('click',()=>{edges.forEach(e=>e.classList.remove('on'));anim(cellsEl,([r,t],v)=>{r.classList.toggle('on',v);t.classList.toggle('on',v)},k=>{$('facts').children[2].querySelector('.b:last-child').innerHTML=`${k} ${T2('unités carrées','square units')}`})});
+
+/* ---------- start ---------- */
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({tab:st.tab,A:st.A,B:st.B,C:st.C}));
+function start(d){if(d&&d.B){Object.assign(st,{A:d.A||st.A,B:d.B,C:d.C||st.C});if(!location.hash&&d.tab)st.tab=d.tab}
+ setEn();route();drawA();loadC(true);drawM()}
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+<p style="text-align:center;margin:0 0 28px"><a href="24x45.html" style="color:inherit;font-weight:700">24 × 45, one step at a time →</a></p>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>
