@@ -159,7 +159,9 @@ input.qa.good{border-color:var(--g);background:var(--gb)}
 .bin{max-width:1120px;margin:auto;padding:16px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .dood{grid-column:1/-1}
-.popit{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.pwrap{position:relative;margin-top:10px;border-radius:14px;overflow:hidden;background:#fff}
+#pcv{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.popit{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:10px}
 .pb{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--pc);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 3px 0 rgba(0,0,0,.12);transition:transform .12s}
 .pb.popped{transform:scale(.86);box-shadow:inset 0 6px 10px rgba(0,0,0,.35);filter:saturate(.7)}
 .pen{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}
@@ -890,7 +892,7 @@ function openBreak(asked){if(breakOn)return;breakOn=true;brkLeft=TMR.brk*60;$('t
 <div class="tb" style="width:100%;margin-bottom:10px"><i id="bfill"></i></div><div id="bend"></div>
 <div class="bgrid">
 <div class="card"><b>🌀 ${T2('Fais-le tourner','Spin it')}</b><svg id="spn" viewBox="-110 -110 220 220" style="max-height:220px;touch-action:none;cursor:grab"><g id="spg">${[0,120,240].map((d,i)=>`<g transform="rotate(${d})"><rect x="-14" y="-82" width="28" height="70" rx="14" fill="var(--soft)" opacity=".35"/><circle cy="-70" r="34" fill="${['var(--o)','var(--b)','var(--p)'][i]}"/><circle cy="-70" r="14" fill="var(--card)"/></g>`).join('')}<circle r="26" fill="var(--g)"/><circle r="10" fill="var(--card)"/></g></svg></div>
-<div class="card"><b>🫧 ${T2('Éclate les bulles','Pop the bubbles')}</b><div class="popit">${Array.from({length:24},(_,i)=>`<button class="pb" style="--pc:${PENS[Math.floor(i/4)%7]}" aria-label="bubble"></button>`).join('')}</div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><b>🫧 ${T2('Éclate les bulles','Pop the bubbles')}</b><button class="chip" id="pwipe" aria-label="wipe the paint">🧽</button></div><div class="pwrap"><canvas id="pcv"></canvas><div class="popit">${Array.from({length:24},(_,i)=>`<button class="pb" style="--pc:${PENS[Math.floor(i/4)%7]}" aria-label="bubble"></button>`).join('')}</div></div></div>
 <div class="card dood"><b>🎨 ${T2('Dessine','Doodle')}</b><div class="row" style="gap:6px;margin:6px 0">${PENS.map(c=>`<button class="pen ${c===pen.c?'on':''}" data-pen="${c}" style="background:${c}" aria-label="colour"></button>`).join('')}<button class="chip" data-er="1">🧽</button><button class="chip" data-w="4">•</button><button class="chip" data-w="10">●</button><button class="chip" data-w="22">⬤</button><button class="chip" id="dclr">${T2('Effacer','Clear')}</button></div><canvas id="dcv"></canvas></div>
 <div class="card"><b>🎧 ${T2('Sons calmes','Calm sounds')}</b><div class="row" style="margin-top:8px"><button class="chip" data-snd="rain">🌧️ ${T2('Pluie','Rain')}</button><button class="chip" data-snd="ocean">🌊 ${T2('Océan','Ocean')}</button><button class="chip" data-snd="chime">🔔 ${T2('Carillons','Chimes')}</button><button class="chip" data-snd="off">🔇</button></div><div id="sask"></div></div>
 </div></div>`;
@@ -901,7 +903,8 @@ function closeBreak(){breakOn=false;stopSound();cancelAnimationFrame(spin.raf);$
 $('brk').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#bback')||t.closest('#bback2'))return closeBreak();
  if(t.closest('#bmore')){brkLeft=60;$('bend').innerHTML='';return}
- const pb=t.closest('.pb');if(pb){pb.classList.toggle('popped');popTick();const all=[...document.querySelectorAll('.pb')];if(all.every(b=>b.classList.contains('popped')))all.forEach((b,i)=>setTimeout(()=>b.classList.remove('popped'),300+i*40));return}
+ if(t.closest('#pwipe')){const c=$('pcv');c.getContext('2d').clearRect(0,0,c.width,c.height);return}
+ const pb=t.closest('.pb');if(pb){if(!pb.classList.contains('popped'))spray(pb);pb.classList.toggle('popped');popTick();const all=[...document.querySelectorAll('.pb')];if(all.every(b=>b.classList.contains('popped')))all.forEach((b,i)=>setTimeout(()=>b.classList.remove('popped'),300+i*40));return}
  const pn=t.closest('[data-pen]');if(pn){pen.c=pn.dataset.pen;pen.erase=false;document.querySelectorAll('.pen').forEach(b=>b.classList.toggle('on',b===pn));return}
  if(t.closest('[data-er]')){pen.erase=true;document.querySelectorAll('.pen').forEach(b=>b.classList.remove('on'));return}
  const w=t.closest('[data-w]');if(w){pen.w=+w.dataset.w;return}
@@ -911,6 +914,15 @@ $('brk').addEventListener('click',e=>{const t=e.target;
   $('sask').innerHTML=`<p class="say" style="margin:8px 0 6px">${T2('Es-tu tout·e seul·e ou as-tu des écouteurs ?','Are you by yourself, or wearing earbuds?')}</p><div class="row"><button class="chip" data-ok="${k}">${T2('Oui','Yes')}</button><button class="chip" data-no="1">${T2('Non, on reste silencieux','No, keep it quiet')}</button></div>`;return}
  const ok=t.closest('[data-ok]');if(ok){SOUNDOK=true;$('sask').innerHTML='';return playSound(ok.dataset.ok)}
  if(t.closest('[data-no]')){SOUNDOK=false;$('sask').innerHTML=`<p class="s" style="margin:8px 0 0">${T2('D\'accord, on reste en silence. 🤫','OK, we stay quiet. 🤫')}</p>`}});
+/* paint spray: droplets fly out from a popped bubble and mix like real paint (multiply) */
+function paintSize(){const c=$('pcv');if(!c)return;const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}return c}
+function spray(b){const c=paintSize();if(!c)return;const x=c.getContext('2d'),dpr=devicePixelRatio||1,cr=c.getBoundingClientRect(),br=b.getBoundingClientRect(),col=getComputedStyle(b).getPropertyValue('--pc').trim();
+ const cx=(br.left+br.width/2-cr.left)*dpr,cy=(br.top+br.height/2-cr.top)*dpr,rad=br.width/2*dpr;
+ const drops=Array.from({length:26},()=>{const a=Math.random()*Math.PI*2,sp=(2+Math.random()*7)*dpr;return{x:cx+Math.cos(a)*rad*.8,y:cy+Math.sin(a)*rad*.8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:(1.5+Math.random()*4)*dpr,life:14+Math.random()*18}});
+ x.globalCompositeOperation='multiply';x.fillStyle=col;
+ const step=()=>{let alive=0;drops.forEach(d=>{if(d.life<=0)return;alive++;d.x+=d.vx;d.y+=d.vy;d.vx*=.9;d.vy=d.vy*.9+.25*dpr;d.life--;x.globalAlpha=.35;x.beginPath();x.arc(d.x,d.y,d.r*(d.life>0?.7:1),0,7);x.fill();
+  if(d.life<=0){x.globalAlpha=.55;x.beginPath();x.arc(d.x,d.y,d.r*1.8,0,7);x.fill()}});x.globalAlpha=1;if(alive)requestAnimationFrame(step)};
+ x.globalAlpha=.3;x.beginPath();x.arc(cx,cy,rad*1.35,0,7);x.fill();x.globalAlpha=1;requestAnimationFrame(step)}
 function setupSpin(){const sv=$('spn'),g=$('spg');spin={a:0,v:0,drag:false,last:0,lt:0,raf:0};
  const ang=e=>{const r=sv.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
  sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catch(_){}spin.drag=true;spin.last=ang(e);spin.lt=performance.now();spin.v=0;spin.moved=false});
