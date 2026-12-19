@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SCool Learning">
 
-<meta name="claude:search" content="A bilingual French and English maths helper for elementary students with three tabs: what multiplication means (dot arrays, skip counting, turning and splitting), column multiplication for 2-digit by 2-digit and 3-digit by 1-digit with colour-coded animated steps and carries, and perimeter and area (same perimeter different area, same area different perimeter) on a grid with an animated count. Like a homework tutor or interactive worksheet for la multiplication and les mesures.">
+<meta name="claude:search" content="A bilingual French and English maths helper for elementary students. It starts with an animated 24 × 45 column multiplication walkthrough, then four tabs: what multiplication means (dot arrays, skip counting, turning and splitting), column multiplication for 2-digit by 2-digit and 3-digit by 1-digit with colour-coded animated steps and carries, and perimeter and area (same perimeter different area, same area different perimeter) on a grid with an animated count. The fourth tab is a hands-on practice mode: tap the digit pairs, type each product, tap where the carry goes, add up, then check with the box method. Like a homework tutor or interactive worksheet for la multiplication and les mesures.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -75,7 +75,7 @@ label{font-weight:700}
 @keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes pulse{50%{box-shadow:0 0 0 9px var(--rc)}}
 .boxm{display:grid;gap:6px;font:600 19px Fredoka,sans-serif;text-align:center;margin-top:12px}
-.boxm div{padding:10px 4px;border-radius:12px;background:var(--pb)}
+.boxm>div{padding:10px 4px;border-radius:12px;background:var(--pb)}
 .boxm .h{background:none;color:var(--soft);padding:4px}
 /* measures */
 svg{width:100%;height:auto;max-height:380px;display:block}
@@ -104,13 +104,45 @@ svg{width:100%;height:auto;max-height:380px;display:block}
 .kc.last{background:var(--gb);font-weight:800}
 .think{animation:pulse2 .9s ease-in-out infinite}
 @keyframes pulse2{50%{transform:scale(1.2);color:var(--o)}}
+.divider{max-width:1120px;margin:auto;padding:22px 16px 0;border-top:3px dashed color-mix(in srgb,var(--soft) 45%,transparent)}
+#pg.tapm .c{cursor:pointer}
+#pg.tapm .c:hover span{background:color-mix(in srgb,var(--soft) 16%,transparent)}
+.wig{animation:wig .45s ease-in-out}
+@keyframes wig{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.land span{animation:land .7s ease-out}
+@keyframes land{0%{transform:translateY(34px) scale(.7);opacity:.3}50%{transform:translateY(-26px) scale(1.25);opacity:1}100%{transform:none}}
+.shake{display:inline-block;font-size:1.7em;animation:wig .6s ease-in-out infinite}
+.fb{font-weight:700;margin:10px 2px 0;min-height:1.5em}.fb.ok{color:var(--g)}.fb.no{color:#d33}
+.bxc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+input.bi{width:3.6em;font-size:22px;padding:6px 8px}
+.bok{min-height:44px;padding:6px 12px}
+.bh{font-size:14px;line-height:1.3;font-family:Nunito,sans-serif}
+.win{margin-top:12px;background:var(--gb);border-radius:16px;padding:14px;font:700 22px/1.3 Fredoka,sans-serif;animation:pop .5s ease-out}
+.stars{font:700 20px Fredoka,sans-serif;margin-left:auto}
+details.mine{margin:0 0 12px}details.mine summary{cursor:pointer;font-weight:700;min-height:32px}
+a.golink{display:inline-block;background:var(--o);color:#fff;text-decoration:none;border-radius:14px;padding:12px 18px;font:600 18px/1.25 Fredoka,sans-serif}
 </style></head><body>
-<header><h1>Coin maths<span class="en">Math corner</span></h1>
+<header><h1>SCool Learning · Coin maths<span class="en">SCool Learning · Math corner</span></h1>
 <div class="row" role="group" aria-label="Language"><button class="chip" id="len">English</button><button class="chip" id="lfr">Français</button></div></header>
+<section id="demo">
+<span class="tag o" style="background:var(--ob)">Commence ici<span class="en">Start here</span></span>
+<h2>24 <span class="x">×</span> 45, une étape à la fois<span class="en">24 <span class="x">×</span> 45, one step at a time</span></h2>
+<p class="lead">Chaque couleur est un travail. Appuie sur <b>Suivant</b> et regarde les cercles.<span class="en">Each colour is one job. Tap <b>Next</b> and watch the circles.</span></p>
+<div class="two">
+<div class="card board"><div class="grid" id="dg" style="--n:5;--cw:clamp(50px,13vw,72px);--fs:clamp(38px,9.5vw,56px)"></div></div>
+<div>
+<div class="card" id="dcard"></div>
+<div class="row" style="margin-top:12px"><button id="dback">← Retour<span class="en">Back</span></button><button class="go" id="dnext" style="flex:1">Suivant →<span class="en">Next</span></button><button id="dagain">Recommencer<span class="en">Start over</span></button></div>
+<div class="dots" id="ddots"></div>
+</div></div>
+</section>
+<div class="divider"><h2>Les maths à pratiquer<span class="en">The math to work on</span></h2>
+<p class="lead">Choisis un onglet. L'onglet 4, c'est ton tour !<span class="en">Pick a tab. Tab 4 is your turn!</span></p></div>
 <nav id="nav">
 <a href="#groupes" data-t="groupes">1. Multiplier, c'est quoi ?<span class="en">What is multiplying?</span></a>
 <a href="#colonnes" data-t="colonnes">2. La multiplication en colonnes<span class="en">Column multiplication</span></a>
 <a href="#mesures" data-t="mesures">3. Périmètre et aire<span class="en">Perimeter and area</span></a>
+<a href="#pratique" data-t="pratique">4. À ton tour !<span class="en">Your turn!</span></a>
 </nav>
 
 <section id="groupes">
@@ -171,13 +203,30 @@ svg{width:100%;height:auto;max-height:380px;display:block}
 </div></div>
 </section>
 
+<section id="pratique" hidden>
+<h2>À ton tour !<span class="en">Your turn!</span></h2>
+<p class="lead">Un problème apparaît. Fais chaque étape toi-même : touche, tape, et regarde les chiffres bouger.<span class="en">A problem pops up. Do each step yourself: tap, type, and watch the numbers move.</span></p>
+<div class="row" style="margin-bottom:12px">
+<button class="chip" id="q22">2 chiffres × 2 chiffres<span class="en">2-digit × 2-digit</span></button>
+<button class="chip" id="q31">3 chiffres × 1 chiffre<span class="en">3-digit × 1-digit</span></button>
+<button id="qnew">Nouveau problème<span class="en">New problem</span></button>
+<span class="stars" id="qstars"></span></div>
+<details class="mine"><summary>Un problème de ta feuille ?<span class="en">A problem from your worksheet?</span></summary>
+<div class="row" style="margin-top:8px"><input type="number" id="qt" min="10" max="999" aria-label="top number"><span class="big x" style="margin:0">×</span><input type="number" id="qb" min="1" max="99" aria-label="bottom number"><button id="quse">Essayer celui-ci<span class="en">Try this one</span></button></div></details>
+<p class="msg" id="qerr"></p>
+<div class="two">
+<div class="card board"><div class="grid" id="pg"></div></div>
+<div><div class="card" id="pcard"></div><p class="fb" id="pfb" aria-live="polite"></p></div>
+</div>
+</section>
+
 <script>
 {
 const $=i=>document.getElementById(i);
 const st={tab:'groupes',lang:'en',A:{r:3,c:4},B:{mode:'22',T:24,Bn:45,i:0},C:{mode:'p',val:20,k:2}};
 try{const e=localStorage.getItem('coin-lang');if(e==='fr')st.lang='fr'}catch(_){}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const X=t=>String(t).replace(/×/g,'<span class="x">×</span>');
+const X=t=>String(t).replace(/(<span class="x">)?×/g,(m,o)=>o?m:'<span class="x">×</span>');
 const T2=(fr,en)=>`<span class="fr">${X(fr)}</span><span class="en">${X(en)}</span>`;
 // wrap the static French text (everything before a .en span) in .fr
 document.querySelectorAll('.en').forEach(e=>{const f=document.createElement('span');f.className='fr';while(e.parentNode.firstChild!==e)f.appendChild(e.parentNode.firstChild);e.parentNode.insertBefore(f,e)});
@@ -186,10 +235,11 @@ let timer=null;const stop=()=>{clearInterval(timer);timer=null};
 /* ---------- tabs + English ---------- */
 function setEn(){document.body.className='lang-'+st.lang;document.documentElement.lang=st.lang;$('len').classList.toggle('on',st.lang==='en');$('lfr').classList.toggle('on',st.lang==='fr');try{localStorage.setItem('coin-lang',st.lang)}catch(_){}}
 $('len').addEventListener('click',()=>{st.lang='en';setEn()});$('lfr').addEventListener('click',()=>{st.lang='fr';setEn()});
-function route(){const h=location.hash.slice(1);if(['groupes','colonnes','mesures'].includes(h))st.tab=h;
- ['groupes','colonnes','mesures'].forEach(t=>{$(t).hidden=t!==st.tab});
+const TABS=['groupes','colonnes','mesures','pratique'];
+function route(){const h=location.hash.slice(1);if(TABS.includes(h))st.tab=h;
+ TABS.forEach(t=>{$(t).hidden=t!==st.tab});
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===st.tab));stop()}
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{route();if(TABS.includes(location.hash.slice(1)))$('nav').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});if(st.tab==='pratique'&&$('pin'))$('pin').focus({preventScroll:true})});
 
 /* ---------- 1. arrays ---------- */
 let split=false;
@@ -287,7 +337,7 @@ $('show').addEventListener('click',()=>{const T=+$('nt').value,Bn=+$('nb').value
  if(!Number.isInteger(T)||!Number.isInteger(Bn)||T<10||T>999||Bn<1||Bn>99){$('cmsg').innerHTML=T2('Le nombre du haut : de 10 à 999. Le nombre du bas : de 1 à 99.','Top number: 10 to 999. Bottom number: 1 to 99.');return}
  $('cmsg').textContent='';st.B.T=T;st.B.Bn=Bn;st.B.mode=Bn>9?'22':'31';loadC()});
 addEventListener('keydown',e=>{if(st.tab!=='colonnes'||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')goC(st.B.i+1);if(e.key==='ArrowLeft')goC(st.B.i-1)});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>CS&&drawC(null),150)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{CS&&drawC(null);PS&&drawPG()},150)});
 
 const TT=T2;
 // ---- box cell animation: front digits smash, zeros hop over ----
@@ -370,14 +420,203 @@ function anim(list,on,label){stop();list.forEach(x=>on(x,false));if(reduce){list
 $('cper').addEventListener('click',()=>{cellsEl.forEach(([r,t])=>{r.classList.remove('on');t.classList.remove('on')});anim(edges,(e,v)=>e.classList.toggle('on',v),k=>{$('facts').children[1].querySelector('.o:last-child').innerHTML=`${k} ${T2('unités','units')}`})});
 $('care').addEventListener('click',()=>{edges.forEach(e=>e.classList.remove('on'));anim(cellsEl,([r,t],v)=>{r.classList.toggle('on',v);t.classList.toggle('on',v)},k=>{$('facts').children[2].querySelector('.b:last-child').innerHTML=`${k} ${T2('unités carrées','square units')}`})});
 
+/* ---------- 0. the 24 × 45 demo (start here) ---------- */
+const DR=['carry','top','bot','rule','r1','r2','rule','ans'];
+const Dbase={top3:'2',top4:'4',bot0:'×',bot3:'4',bot4:'5'};
+const DO='var(--o)',DB='var(--b)',DG='var(--g)',DP='var(--p)';
+const DS=[
+ {tag:[T2('On commence','Get ready'),'s'],big:X('24 × 45'),say:T2(`On coupe un gros problème en petits travaux. L'<b class="o">orange</b>, c'est le travail du 5. Le <b class="b">bleu</b>, c'est le travail du 4. Le <b class="g">vert</b>, c'est quand on additionne.`,`We split one big problem into little jobs. <b class="o">Orange</b> is the 5’s job, <b class="b">blue</b> is the 4’s job, <b class="g">green</b> is adding up.`),add:{},ring:[]},
+ {tag:[T2('Le travail du 5','The 5’s job'),'o'],big:X('<span class="o">5 × 4 = 20</span>'),say:T2(`On commence à droite. Encercle le <b class="o">5</b> et le <b class="o">4</b> : 5 × 4 = 20. Écris le <b class="o">0</b> en bas. Le <b class="p">2</b> monte et attend.`,`Start at the right. Circle the <b class="o">5</b> and the <b class="o">4</b>: 5 × 4 = 20. Write the <b class="o">0</b> at the bottom. The <b class="p">2</b> floats up and waits.`),add:{r14:['0','o'],carry3:['2','p']},ring:[['bot4',DO],['top4',DO]]},
+ {tag:[T2('Le travail du 5','The 5’s job'),'o'],big:X('<span class="o">5 × 2 = 10</span> &nbsp;<span class="p">+ 2</span> = 12'),say:T2(`Maintenant, le <b class="o">5</b> fois le <b class="o">2</b> : 5 × 2 = 10. Ajoute le <b class="p">2</b> qui attendait : 10 + 2 = 12. Écris <b class="o">12</b>.`,`Now the <b class="o">5</b> times the <b class="o">2</b>: 5 × 2 = 10. Add the <b class="p">2</b> that was waiting: 10 + 2 = 12. Write <b class="o">12</b>.`),add:{r13:['2','o'],r12:['1','o'],carry3:['2','p','gone']},ring:[['bot4',DO],['top3',DO],['carry3',DP]]},
+ {tag:[T2("L'espace",'Spacing'),'b'],big:T2('Le 4 vaut 40','The 4 is really 40'),say:T2(`Le 5 a fini ! Maintenant le <b class="b">4</b>. Il est à la place des dizaines, alors il vaut 40. Mets d'abord un <b class="b">0</b> qui garde la place des unités. Ça pousse la nouvelle rangée <b>d'un pas vers la gauche</b>.`,`The 5 is done! Now the <b class="b">4</b>. It sits in the tens spot, so it is really 40. Put a <b class="b">0</b> holder in the ones spot first. That pushes the new row <b>one step left</b>.`),add:{r24:['0','b','dash'],carry3:['','']},ring:[['bot3',DB],['r24',DB]]},
+ {tag:[T2('Le travail du 4','The 4’s job'),'b'],big:X('<span class="b">4 × 4 = 16</span>'),say:T2(`Encercle le <b class="b">4</b> et le <b class="b">4</b> : 4 × 4 = 16. Écris le <b class="b">6</b>. Le <b class="p">1</b> monte et attend.`,`Circle the <b class="b">4</b> and the <b class="b">4</b>: 4 × 4 = 16. Write the <b class="b">6</b>. The <b class="p">1</b> floats up and waits.`),add:{r23:['6','b'],carry3:['1','p']},ring:[['bot3',DB],['top4',DB]]},
+ {tag:[T2('Le travail du 4','The 4’s job'),'b'],big:X('<span class="b">4 × 2 = 8</span> &nbsp;<span class="p">+ 1</span> = 9'),say:T2(`Maintenant, <b class="b">4</b> fois <b class="b">2</b> : 4 × 2 = 8. Ajoute le <b class="p">1</b> qui attendait : 8 + 1 = 9. Écris <b class="b">9</b>.`,`Now <b class="b">4</b> times <b class="b">2</b>: 4 × 2 = 8. Add the <b class="p">1</b> that was waiting: 8 + 1 = 9. Write <b class="b">9</b>.`),add:{r22:['9','b'],carry3:['1','p','gone']},ring:[['bot3',DB],['top3',DB],['carry3',DP]]},
+ {tag:[T2('On additionne','Add up'),'g'],big:'<span class="g">0 + 0 = 0</span>',say:T2(`Les deux travaux sont finis. Maintenant, on additionne les deux rangées, de droite à gauche. Les unités d'abord : 0 + 0 = <b class="g">0</b>.`,`Both jobs are done. Now add the two rows, right to left. Ones first: 0 + 0 = <b class="g">0</b>.`),add:{r20:['+','g'],ans4:['0','g'],carry3:['','']},ring:[['r14',DG],['r24',DG]]},
+ {tag:[T2('On additionne','Add up'),'g'],big:'<span class="g">2 + 6 = 8</span>',say:T2(`Les dizaines : 2 + 6 = <b class="g">8</b>.`,`Tens: 2 + 6 = <b class="g">8</b>.`),add:{ans3:['8','g']},ring:[['r13',DG],['r23',DG]]},
+ {tag:[T2('On additionne','Add up'),'g'],big:'<span class="g">1 + 9 = 10</span>',say:T2(`Les centaines : 1 + 9 = 10. Écris le <b class="g">0</b>, et le <b class="g">1</b> glisse à la place des milliers.`,`Hundreds: 1 + 9 = 10. Write the <b class="g">0</b>, and the <b class="g">1</b> slides into the thousands spot.`),add:{ans2:['0','g'],ans1:['1','g']},ring:[['r12',DG],['r22',DG]]},
+ {tag:[T2('Fini !','Done!'),'g'],big:X('24 × 45 = <span class="g">1080</span>'),say:T2(`C'est la réponse. Tu veux vérifier d'une autre façon ? Appuie sur Suivant.`,`That’s the answer. Want to check it a different way? Tap Next.`),add:{},ring:[['ans1',DG],['ans2',DG],['ans3',DG],['ans4',DG]]},
+ {tag:[T2('Vérifie','Check it'),'p'],big:T2('La méthode de la boîte','The box way'),say:T2(`Sépare 24 en <b>20 + 4</b> et 45 en <b>40 + 5</b>. Touche une case pour la regarder, ou Tout jouer.`,`Break 24 into <b>20 + 4</b> and 45 into <b>40 + 5</b>. Tap a box to watch it, or Play all.`),area:true,add:{},ring:[]}
+];
+const Dst=[];{let cur=Object.fromEntries(Object.entries(Dbase).map(([k,v])=>[k,[v,'']]));DS.forEach(s=>{cur={...cur,...s.add};Dst.push(cur)})}
+let di=0;
+function drawD(prev){
+ const s=DS[di],cells=Dst[di],old=prev==null?{}:Dst[prev];
+ $('dg').innerHTML=DR.map(r=>r==='rule'?'<div class="rule"></div>':[0,1,2,3,4].map(c=>{const id=r+c,v=cells[id],ring=s.ring.find(x=>x[0]===id),fresh=v&&v[0]&&(!old[id]||old[id][0]!==v[0])&&prev!=null&&prev<di;
+  return `<div class="${['c',r==='carry'?'sm':'',v?v[1]:'',v&&v[2]||'',fresh?'new':'',ring?'ring':''].join(' ')}"${ring?` style="--rc:${ring[1]}"`:''}><span>${v?X(v[0]):''}</span></div>`}).join('')).join('');
+ const cell=(a,b)=>`<div style="background:none;padding:0">${hopCell(a,b)}</div>`;
+ const area=s.area?`<div class="boxm" style="grid-template-columns:auto 1fr 1fr"><div class="h">${X('×')}</div><div class="h">40</div><div class="h">5</div><div class="h">20</div>${cell(20,40)}${cell(20,5)}<div class="h">4</div>${cell(4,40)}${cell(4,5)}</div>
+<div class="row" style="margin-top:10px"><button class="go" id="dpall">${T2('Tout jouer','Play all')}</button></div>
+<p class="say" style="margin-top:12px">800 + 100 + 160 + 20 = <b class="g">1080</b>. ${T2('Même réponse. Ça marche !','Same answer. It works!')}</p>
+<p style="margin:16px 0 0"><a class="golink" href="#pratique">${T2('Prêt ? À ton tour : essaie-en un toi-même →','Ready? Your turn: try one yourself →')}</a></p>`:'';
+ const tc={o:'var(--ob)',b:'var(--bb)',g:'var(--gb)',p:'var(--pb)',s:'color-mix(in srgb,var(--soft) 20%,transparent)'}[s.tag[1]];
+ $('dcard').innerHTML=`<span class="tag ${s.tag[1]}" style="background:${tc}">${s.tag[0]} · ${T2(`étape ${di+1} sur ${DS.length}`,`step ${di+1} of ${DS.length}`)}</span><p class="big">${s.big}</p><p class="say">${s.say}</p>${area}`;
+ $('ddots').innerHTML=DS.map((_,k)=>`<i class="${k<=di?'on':''}"></i>`).join('');
+ $('dback').disabled=di===0;$('dnext').disabled=di===DS.length-1;
+}
+function goD(n){const p=di;di=Math.max(0,Math.min(DS.length-1,n));if(di!==p)drawD(p)}
+$('dnext').addEventListener('click',()=>goD(di+1));$('dback').addEventListener('click',()=>goD(di-1));
+$('dagain').addEventListener('click',()=>{di=0;drawD(null)});
+$('dcard').addEventListener('click',e=>{const h=e.target.closest('.hop');if(h)hopPlay(h);if(e.target.closest('#dpall'))hopAll($('dcard'))});
+
+/* ---------- 4. your turn: practice ---------- */
+const RC={o:'var(--o)',b:'var(--b)',g:'var(--g)',p:'var(--p)'};
+const cap1=w=>w[0].toUpperCase()+w.slice(1);
+let PS=null;const P={k:0,cells:{},tap:[],miss:0,mode:'22',stars:0,land:null,boxok:{}};
+try{P.stars=+localStorage.getItem('scool-stars')||0}catch(_){}
+function plan(T,Bn){
+ const t=[...String(T)].map(Number).reverse(),b=[...String(Bn)].map(Number).reverse(),tl=t.length,bl=b.length,ans=T*Bn;
+ let W=Math.max(tl,bl,String(ans).length);b.forEach((d,j)=>{W=Math.max(W,Math.max(String(d*T).length,tl)+j)});
+ const id=(r,p)=>r+'_'+(W-p);
+ const rows=['carry','top','bot','rule'].concat(bl>1?['ac']:[],['p0'],bl>1?['p1','rule','ans']:[]);
+ const base={};t.forEach((d,p)=>base[id('top',p)]=[String(d),'']);b.forEach((d,p)=>base[id('bot',p)]=[String(d),'']);base['bot_0']=['×',''];
+ const tasks=[],dig=[{},{}],C=['o','b'];
+ for(let j=0;j<bl;j++){
+  const d=b[j],c=C[j],r='p'+j;let carry=0;
+  if(j>0){tasks.push({ty:'holder',c,d,target:id(r,0),ring:[[id('bot',j),c]]});dig[j][0]=0}
+  for(let i=0;i<tl;i++){
+   const td=t[i],prod=d*td,cu=carry,tot=prod+cu,last=i===tl-1,writes={};let nc=0;
+   tasks.push({ty:'pair',c,d,td,j,i,need:[id('bot',j),id('top',i)]});
+   if(last)[...String(tot)].reverse().forEach((ch,k)=>{writes[id(r,i+j+k)]=[ch,c];dig[j][i+j+k]=+ch});
+   else{const w=tot%10;nc=Math.floor(tot/10);writes[id(r,i+j)]=[String(w),c];dig[j][i+j]=w}
+   tasks.push({ty:'mult',c,d,td,prod,cu,tot,last,nc,writes,used:cu?id('carry',i):null,ring:[[id('bot',j),c],[id('top',i),c]].concat(cu?[[id('carry',i),'p']]:[])});
+   if(nc)tasks.push({ty:'carry',col:'p',val:nc,target:id('carry',i+1),place:i+1});
+   carry=nc}
+ }
+ if(bl>1){
+  const maxP=Math.max(...Object.keys(dig[0]).map(Number),...Object.keys(dig[1]).map(Number));let ac=0,first=true;
+  for(let p=0;p<=maxP;p++){
+   const a=dig[0][p],bb=dig[1][p];if(a===undefined&&bb===undefined&&!ac)continue;
+   const parts=[],ring=[];if(a!==undefined){parts.push(a);ring.push([id('p0',p),'g'])}if(bb!==undefined){parts.push(bb);ring.push([id('p1',p),'g'])}if(ac){parts.push(ac);ring.push([id('ac',p),'g'])}
+   const sum=parts.reduce((s,x)=>s+x,0),last=p===maxP,writes={};let nc=0;
+   if(last)[...String(sum)].reverse().forEach((ch,k)=>writes[id('ans',p+k)]=[ch,'g']);else{writes[id('ans',p)]=[String(sum%10),'g'];nc=Math.floor(sum/10)}
+   tasks.push({ty:'add',p,parts,sum,last,nc,writes,ring,first});
+   if(nc)tasks.push({ty:'carry',col:'g',val:nc,target:id('ac',p+1),place:p+1});
+   ac=nc;first=false}
+ }
+ const tp=t.map((d,p)=>d*10**p).filter(Boolean).reverse(),bp=b.map((d,p)=>d*10**p).filter(Boolean).reverse();
+ tasks.push({ty:'box',tp,bp});
+ return {T,Bn,ans,W,rows,base,tasks,id};
+}
+const wig=el=>{if(!el)return;el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')};
+const fb=(h,k)=>{$('pfb').innerHTML=h;$('pfb').className='fb '+(k||'')};
+function newP(T,Bn){PS=plan(T,Bn);P.k=0;P.cells={...PS.base};P.boxok={};P.land=null;fb('');
+ $('q22').classList.toggle('on',P.mode==='22');$('q31').classList.toggle('on',P.mode==='31');startTask()}
+function startTask(){const s=PS.tasks[P.k];P.tap=[];P.miss=0;
+ if(s.ty==='holder'||(s.ty==='add'&&s.first))Object.keys(P.cells).forEach(k=>{if(k.startsWith('carry_'))delete P.cells[k]});
+ if(s.ty==='add'&&s.first)P.cells['p1_0']=['+','g'];
+ drawPG();drawPC()}
+function drawPG(){
+ const {W,rows,tasks}=PS,s=tasks[P.k],g=$('pg'),cw=Math.min(76,Math.floor((Math.min(innerWidth-48,560))/(W+1)));
+ g.style.setProperty('--n',W+1);g.style.setProperty('--cw',cw+'px');g.style.setProperty('--fs',Math.round(cw*.78)+'px');
+ g.classList.toggle('tapm',['pair','carry','holder'].includes(s.ty));
+ let ring=s.ty==='pair'?P.tap.map(x=>[x,s.c]):(s.ring||[]);
+ if(P.miss>=2){if(s.ty==='pair')ring=ring.concat(s.need.filter(n=>!P.tap.includes(n)).map(n=>[n,s.c]));if(s.ty==='carry'||s.ty==='holder')ring=ring.concat([[s.target,s.col||s.c]])}
+ g.innerHTML=rows.map(r=>r==='rule'?'<div class="rule"></div>':Array.from({length:W+1},(_,c)=>{const id=r+'_'+c,v=P.cells[id],rg=ring.find(x=>x[0]===id);
+  return `<div data-id="${id}" class="${['c',r==='carry'||r==='ac'?'sm':'',v?v[1]:'',v&&v[2]||'',P.land&&P.land.includes(id)?'land':'',rg?'ring':''].join(' ')}"${rg?` style="--rc:${RC[rg[1]]}"`:''}><span>${v?X(v[0]):''}</span></div>`}).join('')).join('');
+ P.land=null}
+function drawPC(){
+ const s=PS.tasks[P.k],tc={o:'var(--ob)',b:'var(--bb)',g:'var(--gb)',p:'var(--pb)'};let tag,big,say,ctl='';
+ const typed=`<div class="row" style="margin-top:14px"><input type="number" inputmode="numeric" id="pin" aria-label="answer"><button class="go" id="pchk">${T2('Vérifier','Check')}</button><button id="pwhy">${T2('Montre-moi pourquoi','Show me why')}</button></div><div id="pwhybox" class="say" style="margin-top:10px"></div>`;
+ const job=()=>[T2(`Le travail du ${s.d}`,`The ${s.d}'s job`),s.c];
+ if(s.ty==='pair'){tag=job();big=T2('Quelle paire travaille ?','Which pair works now?');
+  say=P.k===0?T2(`Qu'est-ce qu'on fait en premier ? Montre le motif : touche les deux chiffres qui travaillent ensemble. Indice : on commence toujours à droite.`,`What do we do for step one? Show the pattern: tap the two numbers that work together. Hint: we always start on the right.`)
+   :s.i===0?T2(`Maintenant, c'est le <b class="${s.c}">${s.d}</b> qui travaille. Touche la première paire.`,`Now the <b class="${s.c}">${s.d}</b> works. Tap the first pair.`)
+   :T2('Touche la paire suivante. On avance de droite à gauche.','Tap the next pair. We move right to left.');
+  say+=` <span class="s">(${P.tap.length}/2)</span>`}
+ else if(s.ty==='mult'){tag=job();big=`<span class="${s.c}">${s.d} × ${s.td}</span>`+(s.cu?` <span class="p">+ ${s.cu}</span>`:'')+' = ?';
+  say=s.cu?T2(`Multiplie, puis ajoute la retenue <b class="p">violette</b> qui attendait. Tape la réponse au complet.`,`Multiply, then add the <b class="p">purple</b> carry that was waiting. Type the whole answer.`):T2('Combien ça fait ? Tape la réponse au complet.','What does it make? Type the whole answer.');ctl=typed}
+ else if(s.ty==='carry'){tag=[s.col==='p'?T2('La retenue','The carry'):T2("J'additionne",'Add up'),s.col];big=`<span class="${s.col} shake">${s.val}</span>`;
+  say=T2(`Qu'est-ce qu'on fait avec ce ${s.val} ? Touche l'endroit où il va.`,`What do we do with this ${s.val}? Tap where it goes.`)}
+ else if(s.ty==='holder'){tag=[T2('Le zéro qui garde la place','The holder zero'),s.c];big=T2(`Le ${s.d} vaut ${s.d*10}`,`The ${s.d} is really ${s.d*10}`);
+  say=T2(`Le chiffre des unités a fini ! Le <b class="b">${s.d}</b> est à la place des dizaines, alors il vaut ${s.d*10}. Touche l'endroit où va le zéro qui garde la place.`,`The ones digit is done! The <b class="b">${s.d}</b> sits in the tens place, so it is really ${s.d*10}. Tap the spot where the holder zero goes.`)}
+ else if(s.ty==='add'){tag=[T2("J'additionne",'Add up'),'g'];big=`<span class="g">${s.parts.join(' + ')}</span> = ?`;
+  say=(s.first?T2('Les deux travaux sont finis ! Additionne les deux rangées, de droite à gauche. ','Both jobs are done! Add the two rows, right to left. '):'')+T2(`${cap1(PF[s.p])} : tape la réponse.`,`${cap1(PE[s.p])}: type the answer.`);ctl=typed}
+ else{tag=[T2('Vérifie avec la boîte','Check with the box'),'p'];big=T2('La méthode de la boîte','The box way');
+  say=T2(`Je sépare ${PS.T} en ${s.tp.join(' + ')} et ${PS.Bn} en ${s.bp.join(' + ')}. Tape ce que fait chaque case. Quand c'est juste, regarde les chiffres se fondre !`,`Break ${PS.T} into ${s.tp.join(' + ')} and ${PS.Bn} into ${s.bp.join(' + ')}. Type what each box makes. When it's right, watch the numbers blend!`);
+  ctl=`<div class="boxm" style="grid-template-columns:auto repeat(${s.bp.length},minmax(0,1fr))"><div class="h">${X('×')}</div>${s.bp.map(x=>`<div class="h">${x}</div>`).join('')}${s.tp.map(a=>`<div class="h">${a}</div>${s.bp.map(x=>`<div class="bxc" data-a="${a}" data-b="${x}">${boxIn(a,x)}</div>`).join('')}`).join('')}</div><div id="pdone"></div>`}
+ $('pcard').innerHTML=`<span class="tag ${tag[1]}" style="background:${tc[tag[1]]}">${tag[0]}</span><p class="big">${X(big)}</p><p class="say">${X(say)}</p>${ctl}<p class="s" style="margin:12px 0 0;font-size:14px">${X(`${PS.T} × ${PS.Bn}`)}</p>`;
+ if($('pin')&&st.tab==='pratique')$('pin').focus({preventScroll:true});
+}
+const boxIn=(a,b)=>`<span class="hl">${X(`${a} × ${b}`)}</span><span class="row" style="justify-content:center;gap:6px"><input type="number" inputmode="numeric" class="bi" aria-label="${a} times ${b}"><button class="bok" aria-label="check">✓</button></span><span class="bh s"></span>`;
+function tapP(id){
+ const s=PS.tasks[P.k],el=()=>document.querySelector(`#pg [data-id="${id}"]`);
+ if(s.ty==='pair'){
+  if(P.tap.includes(id))return;
+  if(s.need.includes(id)){P.tap.push(id);
+   if(P.tap.length===2){fb(T2(`Oui ! Le ${s.d} et le ${s.td}.`,`Yes! The ${s.d} and the ${s.td}.`),'ok');P.k++;startTask()}
+   else{fb(T2('Oui ! Et son partenaire ?','Yes! And its partner?'),'ok');drawPG();drawPC()}return}
+  P.miss++;drawPG();wig(el());
+  let h=id.startsWith('bot_')?T2(`Pas celui-là. ${s.c==='o'?"En orange, c'est le chiffre des unités qui travaille : celui de droite, en bas.":"En bleu, c'est le chiffre des dizaines qui travaille maintenant."}`,`Not that one. ${s.c==='o'?'Orange means the ones digit is working: the one on the right, at the bottom.':'Blue means the tens digit is working now.'}`)
+   :id.startsWith('top_')?T2(`Pas celui-là. En haut, on avance de droite à gauche : lequel n'a pas encore eu son tour ?`,`Not that one. Along the top we go right to left: which one hasn't had its turn yet?`)
+   :T2('Touche un chiffre du problème, en haut ou en bas.','Tap a number in the problem, on the top or the bottom.');
+  if(P.miss>=2)h+=T2(' Regarde les cercles.',' Look for the circles.');fb(h,'no');return}
+ if(s.ty==='carry'||s.ty==='holder'){
+  if(id===s.target){P.cells[id]=s.ty==='holder'?['0',s.c,'dash']:[String(s.val),s.col];P.land=[id];
+   fb(s.ty==='holder'?T2(`Oui ! Le 0 garde la place des unités. La nouvelle rangée commence un pas à gauche.`,`Yes! The 0 holds the ones place. The new row starts one step to the left.`)
+    :T2(`Oui ! Le ${s.val} attend au-dessus des ${PF[s.place]}.`,`Yes! The ${s.val} waits above the ${PE[s.place]}.`),'ok');P.k++;startTask();return}
+  P.miss++;drawPG();wig(el());
+  fb((s.ty==='holder'?T2(`C'est dans la nouvelle rangée, tout à droite, à la place des unités.`,`It goes in the new row, all the way on the right, in the ones place.`)
+   :s.col==='p'?T2(`Il attend en haut, au-dessus de la prochaine colonne à gauche.`,`It waits up top, above the next column to the left.`)
+   :T2(`Il attend dans la petite rangée, au-dessus de la prochaine colonne à gauche.`,`It waits in the little row, above the next column to the left.`))+(P.miss>=2?T2(' Regarde le cercle.',' Look for the circle.'):''),'no')}
+}
+function checkTyped(){
+ const s=PS.tasks[P.k],inp=$('pin');if(!inp||inp.value==='')return;
+ const v=+inp.value,want=s.ty==='mult'?s.tot:s.sum;
+ if(v!==want){P.miss++;wig(inp);inp.select();fb(T2('Pas tout à fait. Essaie encore, ou touche « Montre-moi pourquoi ».','Not quite. Try again, or tap "Show me why".'),'no');return}
+ Object.assign(P.cells,s.writes);if(s.used)P.cells[s.used]=[String(s.cu),'p','gone'];P.land=Object.keys(s.writes);
+ const n=want,w=n%10;let h;
+ if(s.last&&n>9)h=s.ty==='mult'?T2(`Oui ! C'est le dernier chiffre, alors le ${n} va en bas au complet.`,`Yes! It's the last one, so the whole ${n} goes down.`):T2(`Oui ! C'est la dernière colonne, alors le ${n} va en bas au complet.`,`Yes! It's the last column, so the whole ${n} goes down.`);
+ else if(n>9)h=T2(`Oui, ${n} ! Le ${w} va en bas.`,`Yes, ${n}! The ${w} goes down.`);
+ else h=T2(`Oui ! Le ${n} va en bas.`,`Yes! The ${n} goes down.`)+(s.ty==='mult'&&!s.last?T2(' Rien à retenir.',' Nothing to carry.'):'');
+ P.k++;if(PS.tasks[P.k].ty==='box')h+=' '+T2(`La réponse : ${PS.T} × ${PS.Bn} = <b>${PS.ans}</b>. Vérifie avec la boîte !`,`The answer: ${PS.T} × ${PS.Bn} = <b>${PS.ans}</b>. Now check it with the box!`);
+ fb(X(h),'ok');startTask()}
+function showWhy(){
+ const s=PS.tasks[P.k],box=$('pwhybox');if(!box)return;let h='';
+ const chips=(start,step,n,lab)=>`<span class="hk" style="justify-content:flex-start">${Array.from({length:n},(_,k)=>`<span class="kc${k===n-1?' last':''}">${lab(start+step*(k+1),k+1)}</span>`).join('')}</span>`;
+ if(s.ty==='mult'){const {d,td,cu,prod}=s;
+  if(!d||!td)h=T2(`Tout nombre fois 0 donne 0. Zéro groupe, c'est rien du tout !`,`Anything times 0 is 0. Zero groups is nothing at all!`);
+  else{const g=Math.max(d,td),n=Math.min(d,td);h=T2(`${d} × ${td} : on compte par ${g}, ${n} fois.`,`${d} × ${td}: count by ${g}s, ${n} time${n>1?'s':''}.`)+chips(0,g,n,(v,k)=>T2(`${v} = ${k} fois`,`${v} = ${k} time${k>1?'s':''}`))+T2(`Donc ${d} × ${td} = ${prod}.`,`So ${d} × ${td} = ${prod}.`)}
+  if(cu)h+=' '+T2(`Puis ajoute la retenue : ${prod} + ${cu} = ?`,`Then add the carry: ${prod} + ${cu} = ?`)}
+ else{const ps=s.parts,mx=Math.max(...ps),n=s.sum-mx;
+  if(ps.length===1)h=T2(`Il n'y a qu'un nombre ici, alors il descend tel quel.`,`There's only one number here, so it comes straight down.`);
+  else if(!n)h=T2('Ajouter 0, ça ne change rien.','Adding 0 changes nothing.');
+  else h=T2(`Commence au plus grand, ${mx}, et compte ${n} de plus :`,`Start at the biggest, ${mx}, and count on ${n} more:`)+chips(mx,1,n,v=>String(v))}
+ box.innerHTML=X(h)}
+function boxCheck(cell){
+ const a=+cell.dataset.a,b=+cell.dataset.b,inp=cell.querySelector('.bi');if(!inp||inp.value==='')return;
+ if(+inp.value===a*b){P.boxok[a+'x'+b]=1;cell.innerHTML=hopCell(a,b);cell.style.background='none';cell.style.padding='0';hopPlay(cell.querySelector('.hop'));boxDone();return}
+ wig(inp);inp.select();const [da,za]=zsplit(a),[db,zb]=zsplit(b),z=za+zb;
+ cell.querySelector('.bh').innerHTML=X(z?T2(`Écrase les chiffres de devant : ${da} × ${db}. Puis ${z>1?`les ${z} zéros sautent`:'le zéro saute'} à côté.`,`Smash the front numbers: ${da} × ${db}. Then ${z>1?`the ${z} zeros hop`:'the zero hops'} over.`):T2(`Compte par ${Math.max(da,db)}, ${Math.min(da,db)} fois.`,`Count by ${Math.max(da,db)}s, ${Math.min(da,db)} times.`))}
+function boxDone(){
+ const s=PS.tasks[P.k],prods=[];s.tp.forEach(a=>s.bp.forEach(x=>prods.push(a*x)));
+ if(Object.keys(P.boxok).length<prods.length)return;
+ P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();
+ $('pdone').innerHTML=X(`<p class="say" style="margin-top:12px">${prods.join(' + ')} = <b class="g">${PS.ans}</b>. ${T2('Même réponse que les colonnes. Ça marche !','Same answer as the columns. It works!')}</p>
+<div class="win">⭐ ${T2(`Bravo ! ${PS.T} × ${PS.Bn} = ${PS.ans}. Tu l'as fait toi-même !`,`Great job! ${PS.T} × ${PS.Bn} = ${PS.ans}. You did it yourself!`)}</div>
+<div class="row" style="margin-top:12px"><button class="go" id="pagain">${T2('Un autre problème','Another problem')}</button></div>`);
+ fb('')}
+const showStars=()=>{$('qstars').innerHTML=P.stars?`⭐ ${P.stars} <span class="s" style="font-size:15px">${T2('réussis','done')}</span>`:''};
+function rndP(){if(P.mode==='22')newP(R(12,98),R(12,98));else newP(R(102,989),R(2,9));$('qerr').textContent=''}
+$('pg').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(c)tapP(c.dataset.id)});
+$('pcard').addEventListener('click',e=>{
+ if(e.target.closest('#pchk'))checkTyped();else if(e.target.closest('#pwhy'))showWhy();
+ else if(e.target.closest('.bok'))boxCheck(e.target.closest('.bxc'));
+ else if(e.target.closest('#pagain'))rndP();
+ else{const h=e.target.closest('.hop');if(h)hopPlay(h)}});
+$('pcard').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='pin')checkTyped();else if(e.target.classList.contains('bi'))boxCheck(e.target.closest('.bxc'))});
+$('q22').addEventListener('click',()=>{P.mode='22';rndP()});$('q31').addEventListener('click',()=>{P.mode='31';rndP()});
+$('qnew').addEventListener('click',rndP);
+$('quse').addEventListener('click',()=>{const T=+$('qt').value,Bn=+$('qb').value;
+ if(!Number.isInteger(T)||!Number.isInteger(Bn)||T<10||T>999||Bn<1||Bn>99){$('qerr').innerHTML=T2('Le nombre du haut : de 10 à 999. Le nombre du bas : de 1 à 99.','Top number: 10 to 999. Bottom number: 1 to 99.');return}
+ $('qerr').textContent='';P.mode=Bn>9?'22':'31';newP(T,Bn)});
+
 /* ---------- start ---------- */
 const h=window.claude?.hot;
-h?.snapshot?.(()=>({tab:st.tab,A:st.A,B:st.B,C:st.C}));
-function start(d){if(d&&d.B){Object.assign(st,{A:d.A||st.A,B:d.B,C:d.C||st.C});if(!location.hash&&d.tab)st.tab=d.tab}
- setEn();route();drawA();loadC(true);drawM()}
+h?.snapshot?.(()=>({tab:st.tab,A:st.A,B:st.B,C:st.C,di}));
+function start(d){if(d&&d.B){Object.assign(st,{A:d.A||st.A,B:d.B,C:d.C||st.C});if(!location.hash&&d.tab)st.tab=d.tab;di=Math.min(DS.length-1,d.di|0)}
+ setEn();route();drawD(null);drawA();loadC(true);drawM();showStars();rndP()}
 h?.ready?h.ready(start):start(h?.data);
 }
 </script>
-<p style="text-align:center;margin:0 0 28px"><a href="24x45.html" style="color:inherit;font-weight:700">24 × 45, one step at a time →</a></p>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body></html>
