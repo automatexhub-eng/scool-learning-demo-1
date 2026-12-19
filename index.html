@@ -142,6 +142,12 @@ input.qa.good{border-color:var(--g);background:var(--gb)}
 @media print{body>*:not(#printout){display:none!important}#printout{display:block!important}
  :root{color-scheme:light}body{background:#fff;color:#000;font-size:14px}*{animation:none!important}
  .pitem .qrect{max-width:240px}}
+.bub{display:flex;gap:10px;align-items:flex-start;background:var(--pb);border-radius:18px;padding:12px 14px;margin-top:10px}
+.bub p{margin:0;font-size:18px;flex:1}.bot{font-size:34px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-6deg)}}
+.tsay{min-height:40px;padding:6px 10px}
+.tlist{margin:10px 0 0;padding-left:1.4em;font-size:17px}.tlist li{margin:0 0 4px}
+.tcards{display:grid;gap:8px;margin-top:8px}.tcard{text-align:left;font:600 17px/1.35 Nunito,sans-serif}
 </style></head><body>
 <header><h1>SCool Learning · Coin maths<span class="en">SCool Learning · Math corner</span></h1>
 <div class="row" role="group" aria-label="Language"><button class="chip" id="len">English</button><button class="chip" id="lfr">Français</button></div></header>
@@ -235,6 +241,7 @@ input.qa.good{border-color:var(--g);background:var(--gb)}
 <button class="chip" id="q22">2 chiffres × 2 chiffres<span class="en">2-digit × 2-digit</span></button>
 <button class="chip" id="q31">3 chiffres × 1 chiffre<span class="en">3-digit × 1-digit</span></button>
 <button id="qnew">Nouveau problème<span class="en">New problem</span></button>
+<button id="qteach">🤖 Apprends-moi les étapes<span class="en">🤖 Teach me the steps</span></button>
 <span class="stars" id="qstars"></span></div>
 <details class="mine"><summary>Un problème de ta feuille ?<span class="en">A problem from your worksheet?</span></summary>
 <div class="row" style="margin-top:8px"><input type="number" id="qt" min="10" max="999" aria-label="top number"><span class="big x" style="margin:0">×</span><input type="number" id="qb" min="1" max="99" aria-label="bottom number"><button id="quse">Essayer celui-ci<span class="en">Try this one</span></button></div></details>
@@ -524,8 +531,8 @@ function plan(T,Bn){
  return {T,Bn,ans,W,rows,base,tasks,id};
 }
 const wig=el=>{if(!el)return;el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')};
-const fb=(h,k)=>{$('pfb').innerHTML=h;$('pfb').className='fb '+(k||'')};
-function newP(T,Bn){PS=plan(T,Bn);P.k=0;P.cells={...PS.base};P.boxok={};P.land=null;fb('');
+const fb=(h,k)=>{$('pfb').innerHTML=h;$('pfb').className='fb '+(k||'');if(k==='no'&&!(typeof TM!=='undefined'&&TM.on))P.pmiss=(P.pmiss||0)+1};
+function newP(T,Bn){PS=plan(T,Bn);P.pmiss=0;P.k=0;P.cells={...PS.base};P.boxok={};P.land=null;fb('');
  $('q22').classList.toggle('on',!P.own&&LV.p>=4);$('q31').classList.toggle('on',!P.own&&LV.p===3);startTask()}
 function startTask(){const s=PS.tasks[P.k];P.tap=[];P.miss=0;
  if(s.ty==='holder'||(s.ty==='add'&&s.first))Object.keys(P.cells).forEach(k=>{if(k.startsWith('carry_'))delete P.cells[k]});
@@ -597,7 +604,7 @@ function checkTyped(){
  P.k++;if(PS.tasks[P.k].ty==='box')h+=' '+T2(`La réponse : ${PS.T} × ${PS.Bn} = <b>${PS.ans}</b>. Vérifie avec la boîte !`,`The answer: ${PS.T} × ${PS.Bn} = <b>${PS.ans}</b>. Now check it with the box!`);
  fb(X(h),'ok');startTask()}
 function showWhy(){
- const s=PS.tasks[P.k],box=$('pwhybox');if(!box)return;let h='';
+ const s=PS.tasks[P.k],box=$('pwhybox');if(!box)return;P.pmiss=(P.pmiss||0)+1;let h='';
  const chips=(start,step,n,lab)=>`<span class="hk" style="justify-content:flex-start">${Array.from({length:n},(_,k)=>`<span class="kc${k===n-1?' last':''}" style="animation-delay:${k*.3}s;animation-fill-mode:both">${lab(start+step*(k+1),k+1)}</span>`).join('')}</span>`;
  if(s.ty==='mult'){const {d,td,cu,prod}=s;
   if(!d||!td)h=T2(`Tout nombre fois 0 donne 0. Zéro groupe, c'est rien du tout !`,`Anything times 0 is 0. Zero groups is nothing at all!`);
@@ -611,18 +618,18 @@ function showWhy(){
 function boxCheck(cell){
  const a=+cell.dataset.a,b=+cell.dataset.b,inp=cell.querySelector('.bi');if(!inp||inp.value==='')return;
  if(+inp.value===a*b){P.boxok[a+'x'+b]=1;cell.innerHTML=hopCell(a,b);cell.style.background='none';cell.style.padding='0';hopPlay(cell.querySelector('.hop'));boxDone();return}
- wig(inp);inp.select();const [da,za]=zsplit(a),[db,zb]=zsplit(b),z=za+zb;
+ P.pmiss=(P.pmiss||0)+1;wig(inp);inp.select();const [da,za]=zsplit(a),[db,zb]=zsplit(b),z=za+zb;
  cell.querySelector('.bh').innerHTML=X(z?T2(`Écrase les chiffres de devant : ${da} × ${db}. Puis ${z>1?`les ${z} zéros sautent`:'le zéro saute'} à côté.`,`Smash the front numbers: ${da} × ${db}. Then ${z>1?`the ${z} zeros hop`:'the zero hops'} over.`):T2(`Compte par ${Math.max(da,db)}, ${Math.min(da,db)} fois.`,`Count by ${Math.max(da,db)}s, ${Math.min(da,db)} times.`))}
 function boxDone(){
  const s=PS.tasks[P.k],prods=[];s.tp.forEach(a=>s.bp.forEach(x=>prods.push(a*x)));
  if(Object.keys(P.boxok).length<prods.length)return;
- P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();logDone({t:'col',T:PS.T,Bn:PS.Bn});
+ P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();logDone({t:'col',T:PS.T,Bn:PS.Bn});P.clean=P.pmiss?0:(P.clean||0)+1;const robot=P.clean>=2&&!P.own;if(robot)P.clean=0;
  $('pdone').innerHTML=X(`<p class="say" style="margin-top:12px">${prods.join(' + ')} = <b class="g">${PS.ans}</b>. ${T2('Même réponse que les colonnes. Ça marche !','Same answer as the columns. It works!')}</p>
-<div class="win">⭐ ${T2(`Bravo ! ${PS.T} × ${PS.Bn} = ${PS.ans}. Tu l'as fait toi-même !`,`Great job! ${PS.T} × ${PS.Bn} = ${PS.ans}. You did it yourself!`)}</div>
+<div class="win">⭐ ${T2(`Bravo ! ${PS.T} × ${PS.Bn} = ${PS.ans}. Tu l'as fait toi-même !`,`Great job! ${PS.T} × ${PS.Bn} = ${PS.ans}. You did it yourself!`)}</div>${robot?`<div class="bub"><span class="bot" aria-hidden="true">🤖</span><p>${T2('Euh… psst ! Je crois que j\'ai oublié quelque chose…','Um… psst! I think I forgot something…')}</p><button class="go" data-teach="1">${T2('Aide le robot','Help the robot')}</button></div>`:''}
 ${choiceRow('p')}`);
  fb('')}
 const showStars=()=>{$('qstars').innerHTML=P.stars?`⭐ ${P.stars} <span class="s" style="font-size:15px">${T2('réussis','done')}</span>`:''};
-function rndP(){const [T,B]=genP(LV.p);P.own=false;newP(T,B);$('qerr').textContent=''}
+function rndP(){TM.on=false;const [T,B]=genP(LV.p);P.own=false;newP(T,B);$('qerr').textContent=''}
 $('pg').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(c)tapP(c.dataset.id)});
 $('pcard').addEventListener('click',e=>{
  if(e.target.closest('#pchk'))checkTyped();else if(e.target.closest('#pwhy'))showWhy();
@@ -762,9 +769,70 @@ function colSnap(T,Bn){const C=build(T,Bn),bi=C.S.findIndex(s=>s.box),last=bi-1,
  return `<h3 style="margin:0 0 8px">${X(`${T} × ${Bn} = `)}<span class="g">${ans}</span></h3><div class="pcol">${grid}<ol>${steps}<li><b>${T2('Vérifie avec la boîte','Check with the box')}</b><br>${X(tp.map(a=>bp.map(x=>`${a} × ${x} = ${a*x}`).join(' · ')).join(' · '))}<br>${prods.join(' + ')} = <b class="g">${ans}</b></li></ol></div>`}
 $('prn').addEventListener('click',()=>{if(!LOG.length){showLogN();return}
  const d=new Date().toLocaleDateString(st.lang==='fr'?'fr-CA':'en-CA',{year:'numeric',month:'long',day:'numeric'});
- $('printout').innerHTML=`<h1 style="font-size:28px;margin:0 0 4px">SCool Learning</h1><p class="s" style="margin:0 0 14px">${T2('Mes étapes, pour l\'école','My steps, for school')} · ${d}</p>`+LOG.map(it=>`<div class="pitem">${it.t==='col'?colSnap(it.T,it.Bn):it.h}</div>`).join('');
+ $('printout').innerHTML=`<h1 style="font-size:28px;margin:0 0 4px">SCool Learning</h1><p class="s" style="margin:0 0 14px">${T2('Mes étapes, pour l\'école','My steps, for school')} · ${d}</p>`+LOG.map(it=>`<div class="pitem">${it.t==='col'?colSnap(it.T,it.Bn):it.t==='teach'?colSnap(it.T,it.Bn)+`<p style="margin:10px 0 2px"><b>${T2('Comment je l\'ai expliqué au robot :','How I taught it to the robot:')}</b></p><ol>${it.said.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:it.h}</div>`).join('');
  print()});
 $('prnClr').addEventListener('click',()=>{if(!LOG.length)return;if(confirm(st.lang==='fr'?'Effacer la liste à imprimer ?':'Clear the list of finished problems?')){LOG=[];saveLog();showLogN()}});
+/* ---------- "Teach me": the helper forgets, she explains the steps ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let NAME='';try{NAME=localStorage.getItem('scool-name')||''}catch(_){}
+const TM={on:false,steps:[],i:0,said:[],cards:false};
+const YAY=[['Ohhh, c\'est vrai !','Ohhh, that\'s right!'],['Oui ! Je m\'en souviens maintenant !','Yes! Now I remember!'],['Bien sûr ! Comment j\'ai pu oublier ça ?','Of course! How did I forget that?'],['Ahh, ça a du sens maintenant !','Ahh, that makes sense now!']];
+const nums=t=>(String(t).match(/\d+/g)||[]).map(Number);
+const hasAll=(have,need)=>{const h=[...have];return need.every(n=>{const i=h.indexOf(n);if(i<0)return false;h.splice(i,1);return true})};
+function teachSteps(){const out=[],ts=PS.tasks;
+ ts.forEach((s,k)=>{const nx=ts[k+1];
+  if(s.ty==='holder')out.push({card:T2(`Le ${s.d} vaut ${s.d*10} : je mets un 0 qui garde la place des unités.`,`The ${s.d} is really ${s.d*10}: put a 0 holder in the ones place.`),ok:t=>/0|z[eé]ro|holder|garde/i.test(t),writes:{[s.target]:['0',s.c,'dash']}});
+  if(s.ty==='mult'){const w=s.tot%10,carry=nx&&nx.ty==='carry'?nx:null,lead=`${s.d} × ${s.td}`+(s.cu?` + ${s.cu}`:'')+` = ${s.tot}`;
+   out.push({card:s.last?T2(`${lead}. C'est le dernier, alors j'écris ${s.tot} au complet.`,`${lead}. It's the last one, so write all of ${s.tot}.`):carry?T2(`${lead}. J'écris le ${w}, je retiens le ${carry.val}.`,`${lead}. Write the ${w}, carry the ${carry.val}.`):T2(`${lead}. J'écris le ${s.tot}.`,`${lead}. Write the ${s.tot}.`),
+    ok:t=>{const n=nums(t);return n.includes(s.tot)||hasAll(n,[s.d,s.td])},writes:{...s.writes,...(carry?{[carry.target]:[String(carry.val),'p']}:{}),...(s.used?{[s.used]:[String(s.cu),'p','gone']}:{})}})}
+  if(s.ty==='add'){const carry=nx&&nx.ty==='carry'?nx:null,lead=`${s.parts.join(' + ')} = ${s.sum}`;
+   if(s.parts.length===1)out.push({card:T2(`Je descends le ${s.sum}.`,`Bring down the ${s.sum}.`),ok:t=>nums(t).includes(s.sum),writes:{...s.writes,...(s.first?{'p1_0':['+','g']}:{})},clear:s.first});else
+   out.push({card:carry?T2(`J'additionne : ${lead}. J'écris le ${s.sum%10}, je retiens le ${carry.val}.`,`Add: ${lead}. Write the ${s.sum%10}, carry the ${carry.val}.`):T2(`J'additionne : ${lead}.`,`Add: ${lead}.`),
+    ok:t=>{const n=nums(t);return n.includes(s.sum)||hasAll(n,s.parts)},writes:{...s.writes,...(carry?{[carry.target]:[String(carry.val),'g']}:{}),...(s.first?{'p1_0':['+','g']}:{})},clear:s.first})}
+ });
+ out.push({card:T2(`Donc ${PS.T} × ${PS.Bn} = ${PS.ans}.`,`So ${PS.T} × ${PS.Bn} = ${PS.ans}.`),ok:t=>nums(t).includes(PS.ans),writes:{}});
+ return out}
+function teachStart(){const [T,B]=genP(LV.p);PS=plan(T,B);P.own=false;P.cells={...PS.base};P.k=PS.tasks.length-1;P.land=null;
+ Object.assign(TM,{on:true,steps:teachSteps(),i:0,said:[],cards:false});fb('');drawPG();drawT()}
+function sayIt(fr,en){try{const u=new SpeechSynthesisUtterance(st.lang==='fr'?fr:en);u.lang=st.lang==='fr'?'fr-CA':'en-CA';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function bubble(fr,en){TM.line=[fr,en];return `<div class="bub"><span class="bot" aria-hidden="true">🤖</span><p>${X(T2(fr,en))}</p><button class="tsay" aria-label="read it out loud">🔊</button></div>`}
+function drawT(){const s=TM.steps[TM.i],nm=NAME?` ${esc(NAME)}`:'';let h;
+ if(!NAME&&TM.i===0&&!TM.askedName){TM.askedName=true;
+  $('pcard').innerHTML=bubble(`Coucou ! Avant de commencer : comment je peux t'appeler ?`,`Hi! Before we start: what should I call you?`)+`<div class="row" style="margin-top:12px"><input type="text" id="tname" maxlength="20" autocomplete="off" style="font:600 20px Fredoka,sans-serif;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><button class="go" id="tnok">OK</button><button id="tnskip">${T2('Passer','Skip')}</button></div><p class="s" style="font-size:14px">${T2('Ton nom reste seulement sur cet appareil.','Your name stays on this device only.')}</p>`;return}
+ if(TM.i===0&&!TM.said.length)h=bubble(`Coucou${nm} ? Euh… je crois que j'ai oublié les étapes. Je sais que je te les ai expliquées, mais… c'est comme répéter le même mot encore et encore : il perd son sens ! Peux-tu me rappeler les étapes pour ${PS.T} × ${PS.Bn}, s'il te plaît ? Qu'est-ce que je fais en premier ?`,`Hey${nm}? Um… I seem to have forgotten the steps. I know I've been telling you them, but… it's like saying the same word over and over, it loses its meaning! Can you please remind me of the steps for ${PS.T} × ${PS.Bn}? What do I do first?`);
+ else{const y=YAY[(TM.i-1)%YAY.length];h=bubble(`${y[0]} Et ensuite ?`,`${y[1]} And then what?`)}
+ const list=TM.said.length?`<ol class="tlist">${TM.said.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'';
+ const cards=TM.cards?`<p class="say" style="margin-top:10px">${T2('Hmm… est-ce que c\'était une de celles-ci ?','Hmm… was it one of these?')}</p><div class="tcards">${TM.cards.map((c,k)=>`<button class="tcard" data-k="${k}">${X(TM.steps[c].card)}</button>`).join('')}</div>`:'';
+ $('pcard').innerHTML=`<div class="row" style="gap:8px"><span class="tag p" style="background:var(--pb)">${T2('Apprends-moi !','Teach me!')}</span>${lvTag('p')}</div>${h}${list}
+<div class="row" style="margin-top:12px"><input type="text" id="tin" autocomplete="off" placeholder="${st.lang==='fr'?'Écris ou dis l\'étape…':'Type or say the step…'}" style="flex:1;font:600 19px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:12em">${SR?`<button id="tmic" aria-label="say it">🎤</button>`:''}<button class="go" id="tchk">${T2('Dire au robot','Tell the robot')}</button></div>
+<div class="row" style="margin-top:8px"><button id="tns">${T2('Je ne suis pas sûr·e','I\'m not sure')}</button></div>${cards}
+<p class="s" style="margin:12px 0 0;font-size:14px">${T2(`Étape ${TM.i+1} sur ${TM.steps.length}`,`Step ${TM.i+1} of ${TM.steps.length}`)}</p>`;
+ if(st.tab==='pratique')$('tin').focus({preventScroll:true})}
+function showCards(){const n=TM.steps.length,others=shuffle(Array.from({length:n},(_,k)=>k).filter(k=>k!==TM.i)).slice(0,2);TM.cards=shuffle([TM.i,...others]);drawT()}
+function stepRight(text){const s=TM.steps[TM.i];
+ if(s.clear)Object.keys(P.cells).forEach(k=>{if(k.startsWith('carry_'))delete P.cells[k]});
+ Object.assign(P.cells,s.writes);P.land=Object.keys(s.writes);drawPG();TM.said.push(text);TM.i++;TM.cards=false;
+ if(TM.i<TM.steps.length){fb('');drawT();const y=YAY[(TM.i-1)%YAY.length];sayIt(y[0],y[1]);return}
+ TM.on=false;P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();logDone({t:'teach',T:PS.T,Bn:PS.Bn,said:TM.said});
+ const fr=`Ohhhh, c'est vrai ! C'était tellement bête de ma part. Je suis si content que tu sois là pour m'apprendre aussi ! :)`,en=`Ohhhh, that's right! That was so silly of me. I'm so glad you're here to teach me as well! :)`;
+ $('pcard').innerHTML=`<div class="row" style="gap:8px"><span class="tag p" style="background:var(--pb)">${T2('Apprends-moi !','Teach me!')}</span></div>${bubble(fr,en)}<ol class="tlist">${TM.said.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="win">⭐ ${X(T2(`Tu as appris ${PS.T} × ${PS.Bn} = ${PS.ans} au robot !`,`You taught the robot ${PS.T} × ${PS.Bn} = ${PS.ans}!`))}</div>
+<div class="row" style="margin-top:12px"><button class="go" id="tagain">${T2('Apprends-moi un autre','Teach me another one')}</button><button id="tback">${T2('Retour à la pratique','Back to practice')}</button></div>`;
+ fb('');sayIt(fr,en)}
+function teachCheck(){const inp=$('tin');if(!inp||!inp.value.trim())return;const t=inp.value.trim();
+ if(TM.steps[TM.i].ok(t))return stepRight(t);
+ wig(inp);fb(T2('Hmm… je ne pense pas que ce soit ça.','Hmm… I don\'t think that\'s it.'),'no');if(!TM.cards)showCards()}
+let rec=null;function micOn(){if(!SR)return;try{rec&&rec.abort();rec=new SR();rec.lang=st.lang==='fr'?'fr-CA':'en-CA';rec.interimResults=false;
+ rec.onresult=e=>{const t=e.results[0][0].transcript;$('tin').value=t;teachCheck()};rec.onerror=()=>fb(T2('Je n\'ai pas bien entendu. Essaie encore, ou écris-le.','I didn\'t catch that. Try again, or type it.'),'no');
+ rec.start();fb(T2('J\'écoute… 🎤','I\'m listening… 🎤'),'ok')}catch(_){}}
+$('pcard').addEventListener('click',e=>{
+ if(e.target.closest('#tchk'))teachCheck();else if(e.target.closest('#tns'))showCards();else if(e.target.closest('#tmic'))micOn();
+ else if(e.target.closest('.tsay')&&TM.line)sayIt(TM.line[0],TM.line[1]);
+ else if(e.target.closest('#tnok')||e.target.closest('#tnskip')){const v=e.target.closest('#tnok')?($('tname').value||'').trim().slice(0,20):'';NAME=v;try{v&&localStorage.setItem('scool-name',v)}catch(_){}drawT()}
+ else if(e.target.closest('.tcard')){const b=e.target.closest('.tcard'),k=TM.cards[+b.dataset.k];if(k===TM.i)stepRight(b.innerText.trim());else{wig(b);fb(T2('Pas celle-là. Où est-ce qu\'on commence toujours ? Et après, on avance vers la gauche.','Not that one. Where do we always start? Then we move to the left.'),'no')}}
+ else if(e.target.closest('#tagain')||e.target.closest('[data-teach]'))teachStart();else if(e.target.closest('#tback')){TM.on=false;rndP()}});
+$('pcard').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='tin')teachCheck();if(e.target.id==='tname')$('tnok').click()});
+$('qteach').addEventListener('click',teachStart);
 /* ---------- start ---------- */
 const h=window.claude?.hot;
 h?.snapshot?.(()=>({tab:st.tab,A:st.A,B:st.B,C:st.C,di}));
