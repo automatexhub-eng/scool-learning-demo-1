@@ -148,6 +148,24 @@ input.qa.good{border-color:var(--g);background:var(--gb)}
 .tsay{min-height:40px;padding:6px 10px}
 .tlist{margin:10px 0 0;padding-left:1.4em;font-size:17px}.tlist li{margin:0 0 4px}
 .tcards{display:grid;gap:8px;margin-top:8px}.tcard{text-align:left;font:600 17px/1.35 Nunito,sans-serif}
+#tpill{position:fixed;right:12px;bottom:12px;z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:99px;padding:6px 8px 6px 14px;box-shadow:0 3px 14px rgba(0,0,0,.18)}
+#tpill button{min-height:40px;padding:6px 12px;font-size:15px}
+.tb{display:inline-block;width:70px;height:12px;border-radius:99px;background:color-mix(in srgb,var(--soft) 25%,transparent);overflow:hidden}
+.tb i{display:block;height:100%;width:0;background:var(--g);border-radius:99px;transition:width 1s linear}
+#tpop{position:fixed;right:12px;bottom:70px;z-index:21;background:var(--card);border-radius:18px;padding:14px;box-shadow:0 3px 14px rgba(0,0,0,.2);display:grid;gap:8px}
+#tpop[hidden]{display:none}
+#brk{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto}
+#brk[hidden]{display:none}
+.bin{max-width:1120px;margin:auto;padding:16px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.dood{grid-column:1/-1}
+.popit{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.pb{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--pc);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 3px 0 rgba(0,0,0,.12);transition:transform .12s}
+.pb.popped{transform:scale(.86);box-shadow:inset 0 6px 10px rgba(0,0,0,.35);filter:saturate(.7)}
+.pen{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}
+.pen.on{box-shadow:0 0 0 4px var(--ink)}
+#dcv{display:block;background:#fff;border-radius:14px;touch-action:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--soft) 40%,transparent)}
+@media print{#tpill,#tpop,#brk{display:none!important}}
 </style></head><body>
 <header><h1>SCool Learning · Coin maths<span class="en">SCool Learning · Math corner</span></h1>
 <div class="row" role="group" aria-label="Language"><button class="chip" id="len">English</button><button class="chip" id="lfr">Français</button></div></header>
@@ -831,11 +849,80 @@ $('pcard').addEventListener('click',e=>{
  if(e.target.closest('#tchk'))teachCheck();else if(e.target.closest('#tns'))showCards();else if(e.target.closest('#tmic'))micOn();
  else if(e.target.closest('.tsay')&&TM.line)sayIt(TM.line[0],TM.line[1]);
  else if(e.target.closest('#tnok')||e.target.closest('#tnskip')){const v=e.target.closest('#tnok')?($('tname').value||'').trim().slice(0,20):'';NAME=v;try{v&&localStorage.setItem('scool-name',v)}catch(_){}drawT()}
- else if(e.target.closest('[data-where]')){TM.where=e.target.closest('[data-where]').dataset.where;TM.sound=TM.where==='home'||TM.where==='buds';drawT()}
+ else if(e.target.closest('[data-where]')){TM.where=e.target.closest('[data-where]').dataset.where;TM.sound=TM.where==='home'||TM.where==='buds';SOUNDOK=TM.sound;drawT()}
  else if(e.target.closest('.tcard')){const b=e.target.closest('.tcard'),k=TM.cards[+b.dataset.k];if(k===TM.i)stepRight(b.innerText.trim());else{wig(b);fb(T2('Pas celle-là. Où est-ce qu\'on commence toujours ? Et après, on avance vers la gauche.','Not that one. Where do we always start? Then we move to the left.'),'no')}}
  else if(e.target.closest('#tagain')||e.target.closest('[data-teach]'))teachStart();else if(e.target.closest('#tback')){TM.on=false;rndP()}});
 $('pcard').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='tin')teachCheck();if(e.target.id==='tname')$('tnok').click()});
 $('qteach').addEventListener('click',teachStart);
+/* ---------- brain breaks: learn timer, ✋ e-stop, fidget break screen ---------- */
+const TMR={learn:15,brk:5};try{Object.assign(TMR,JSON.parse(localStorage.getItem('scool-timer')||'{}'))}catch(_){}
+let learned=0,breakOn=false,brkLeft=0,lastInput=Date.now(),SOUNDOK=null;
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{lastInput=Date.now()},true));
+document.body.insertAdjacentHTML('beforeend',`<div id="tpill"><span aria-hidden="true">🧠</span><span class="tb"><i id="tfill"></i></span><button id="tstop">${T2("✋ J'ai besoin d'une pause","✋ I need a break")}</button><button id="tset" aria-label="timer settings">⚙️</button></div>
+<div id="tpop" hidden><b>${T2('Temps pour apprendre','Learning time')}</b><div class="row" id="tlearn"></div><b>${T2('Temps de pause','Break time')}</b><div class="row" id="tbrk"></div></div>
+<div id="brk" hidden role="dialog" aria-label="brain break"></div>`);
+function drawSet(){$('tlearn').innerHTML=[10,15,20,25].map(m=>`<button class="chip ${TMR.learn===m?'on':''}" data-l="${m}">${m} min</button>`).join('');$('tbrk').innerHTML=[3,5,10].map(m=>`<button class="chip ${TMR.brk===m?'on':''}" data-b="${m}">${m} min</button>`).join('')}
+$('tset').addEventListener('click',()=>{$('tpop').hidden=!$('tpop').hidden;drawSet()});
+$('tpop').addEventListener('click',e=>{const l=e.target.closest('[data-l]'),b=e.target.closest('[data-b]');if(l)TMR.learn=+l.dataset.l;if(b)TMR.brk=+b.dataset.b;try{localStorage.setItem('scool-timer',JSON.stringify(TMR))}catch(_){}drawSet()});
+$('tstop').addEventListener('click',()=>openBreak(true));
+setInterval(()=>{
+ if(breakOn){if(brkLeft>0){brkLeft--;const f=$('bfill');if(f)f.style.width=(100-brkLeft/(TMR.brk*60)*100)+'%';if(!brkLeft)breakDone()}return}
+ if(document.hidden||Date.now()-lastInput>120000)return;
+ learned++;$('tfill').style.width=Math.min(100,learned/(TMR.learn*60)*100)+'%';
+ if(learned>=TMR.learn*60)openBreak(false)},1000);
+/* sounds, made by the page itself (no recordings) */
+let AC=null,SND=null,chimeT=null;
+const ac=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+const noise=a=>{const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;s.loop=true;return s};
+function stopSound(){clearInterval(chimeT);if(SND){SND.forEach(n=>{try{n.stop&&n.stop()}catch(_){}try{n.disconnect()}catch(_){}})}SND=null;document.querySelectorAll('[data-snd]').forEach(b=>b.classList.remove('on'))}
+function playSound(k){stopSound();if(k==='off')return;const a=ac(),out=a.createGain();out.gain.setValueAtTime(0,a.currentTime);out.gain.linearRampToValueAtTime(.6,a.currentTime+1.5);out.connect(a.destination);const N=[out];
+ if(k==='rain'){const s=noise(a),f=a.createBiquadFilter(),f2=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=900;f2.type='lowpass';f2.frequency.value=6000;g.gain.value=.22;s.connect(f).connect(f2).connect(g).connect(out);s.start();N.push(s,f,f2,g)}
+ if(k==='ocean'){const s=noise(a),f=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();f.type='lowpass';f.frequency.value=480;g.gain.value=.35;l.frequency.value=.09;lg.gain.value=.3;l.connect(lg).connect(g.gain);s.connect(f).connect(g).connect(out);s.start();l.start();N.push(s,f,g,l,lg)}
+ if(k==='chime'){const ring=()=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='sine';o.frequency.value=[523.25,587.33,659.25,783.99,880,1046.5][R(0,5)];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+3);o.connect(g).connect(out);o.start();o.stop(t+3.1)};ring();chimeT=setInterval(ring,1900)}
+ SND=N;const b=document.querySelector(`[data-snd="${k}"]`);b&&b.classList.add('on')}
+function popTick(){if(!SOUNDOK)return;try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(180,t+.08);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g).connect(a.destination);o.start();o.stop(t+.12)}catch(_){}}
+/* the break screen */
+const PENS=['#e53935','#f07b12','#f6c90e','#14a35a','#2b74f0','#9b3fc6','#e84aa8','#1e2233'];
+let spin={a:0,v:0,drag:false,last:0,lt:0,raf:0},pen={c:PENS[4],w:8,erase:false};
+function openBreak(asked){if(breakOn)return;breakOn=true;brkLeft=TMR.brk*60;$('tpop').hidden=true;stopAllTimersVisual();
+ $('brk').innerHTML=`<div class="bin"><div class="row" style="justify-content:space-between"><h2 style="margin:0">⭐ ${T2('Pause cerveau !','Brain break!')}</h2><button class="go" id="bback">${T2('Je suis prêt·e ✓',"I'm ready ✓")}</button></div>
+<p class="say" style="margin:4px 0 8px">${asked?T2('Bonne idée. Prendre une pause quand c\'est frustrant, c\'est intelligent.','Good call. Taking a break when it gets frustrating is smart.'):T2('Tu as bien travaillé ! Joue un peu, puis on revient.','You worked hard! Play for a bit, then we come back.')}</p>
+<div class="tb" style="width:100%;margin-bottom:10px"><i id="bfill"></i></div><div id="bend"></div>
+<div class="bgrid">
+<div class="card"><b>🌀 ${T2('Fais-le tourner','Spin it')}</b><svg id="spn" viewBox="-110 -110 220 220" style="max-height:220px;touch-action:none;cursor:grab"><g id="spg">${[0,120,240].map((d,i)=>`<g transform="rotate(${d})"><rect x="-14" y="-82" width="28" height="70" rx="14" fill="var(--soft)" opacity=".35"/><circle cy="-70" r="34" fill="${['var(--o)','var(--b)','var(--p)'][i]}"/><circle cy="-70" r="14" fill="var(--card)"/></g>`).join('')}<circle r="26" fill="var(--g)"/><circle r="10" fill="var(--card)"/></g></svg></div>
+<div class="card"><b>🫧 ${T2('Éclate les bulles','Pop the bubbles')}</b><div class="popit">${Array.from({length:24},(_,i)=>`<button class="pb" style="--pc:${PENS[Math.floor(i/4)%7]}" aria-label="bubble"></button>`).join('')}</div></div>
+<div class="card dood"><b>🎨 ${T2('Dessine','Doodle')}</b><div class="row" style="gap:6px;margin:6px 0">${PENS.map(c=>`<button class="pen ${c===pen.c?'on':''}" data-pen="${c}" style="background:${c}" aria-label="colour"></button>`).join('')}<button class="chip" data-er="1">🧽</button><button class="chip" data-w="4">•</button><button class="chip" data-w="10">●</button><button class="chip" data-w="22">⬤</button><button class="chip" id="dclr">${T2('Effacer','Clear')}</button></div><canvas id="dcv"></canvas></div>
+<div class="card"><b>🎧 ${T2('Sons calmes','Calm sounds')}</b><div class="row" style="margin-top:8px"><button class="chip" data-snd="rain">🌧️ ${T2('Pluie','Rain')}</button><button class="chip" data-snd="ocean">🌊 ${T2('Océan','Ocean')}</button><button class="chip" data-snd="chime">🔔 ${T2('Carillons','Chimes')}</button><button class="chip" data-snd="off">🔇</button></div><div id="sask"></div></div>
+</div></div>`;
+ $('brk').hidden=false;document.body.style.overflow='hidden';setupSpin();setupDoodle()}
+function stopAllTimersVisual(){$('tfill').style.width='100%'}
+function breakDone(){const e=$('bend');if(e)e.innerHTML=`<div class="bub" style="margin:0 0 10px"><span class="bot" aria-hidden="true">🤖</span><p>${T2('La pause est finie. Prêt·e à revenir ?','Break time is over. Ready to come back?')}</p><button class="go" id="bback2">${T2('Je suis prêt·e ✓',"I'm ready ✓")}</button><button id="bmore">${T2('Encore une minute','One more minute')}</button></div>`}
+function closeBreak(){breakOn=false;stopSound();cancelAnimationFrame(spin.raf);$('brk').hidden=true;$('brk').innerHTML='';document.body.style.overflow='';learned=0;$('tfill').style.width='0%';lastInput=Date.now()}
+$('brk').addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#bback')||t.closest('#bback2'))return closeBreak();
+ if(t.closest('#bmore')){brkLeft=60;$('bend').innerHTML='';return}
+ const pb=t.closest('.pb');if(pb){pb.classList.toggle('popped');popTick();const all=[...document.querySelectorAll('.pb')];if(all.every(b=>b.classList.contains('popped')))all.forEach((b,i)=>setTimeout(()=>b.classList.remove('popped'),300+i*40));return}
+ const pn=t.closest('[data-pen]');if(pn){pen.c=pn.dataset.pen;pen.erase=false;document.querySelectorAll('.pen').forEach(b=>b.classList.toggle('on',b===pn));return}
+ if(t.closest('[data-er]')){pen.erase=true;document.querySelectorAll('.pen').forEach(b=>b.classList.remove('on'));return}
+ const w=t.closest('[data-w]');if(w){pen.w=+w.dataset.w;return}
+ if(t.closest('#dclr')){const c=$('dcv');c.getContext('2d').clearRect(0,0,c.width,c.height);return}
+ const sb=t.closest('[data-snd]');if(sb){const k=sb.dataset.snd;if(k==='off')return stopSound();
+  if(SOUNDOK)return playSound(k);
+  $('sask').innerHTML=`<p class="say" style="margin:8px 0 6px">${T2('Es-tu tout·e seul·e ou as-tu des écouteurs ?','Are you by yourself, or wearing earbuds?')}</p><div class="row"><button class="chip" data-ok="${k}">${T2('Oui','Yes')}</button><button class="chip" data-no="1">${T2('Non, on reste silencieux','No, keep it quiet')}</button></div>`;return}
+ const ok=t.closest('[data-ok]');if(ok){SOUNDOK=true;$('sask').innerHTML='';return playSound(ok.dataset.ok)}
+ if(t.closest('[data-no]')){SOUNDOK=false;$('sask').innerHTML=`<p class="s" style="margin:8px 0 0">${T2('D\'accord, on reste en silence. 🤫','OK, we stay quiet. 🤫')}</p>`}});
+function setupSpin(){const sv=$('spn'),g=$('spg');spin={a:0,v:0,drag:false,last:0,lt:0,raf:0};
+ const ang=e=>{const r=sv.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+ sv.addEventListener('pointerdown',e=>{try{sv.setPointerCapture(e.pointerId)}catch(_){}spin.drag=true;spin.last=ang(e);spin.lt=performance.now();spin.v=0;spin.moved=false});
+ sv.addEventListener('pointermove',e=>{if(!spin.drag)return;let a=ang(e),d=a-spin.last;if(d>180)d-=360;if(d<-180)d+=360;spin.a+=d;const now=performance.now();spin.v=d/Math.max(8,now-spin.lt)*16;spin.last=a;spin.lt=now;if(Math.abs(d)>1)spin.moved=true;g.setAttribute('transform',`rotate(${spin.a})`)});
+ sv.addEventListener('pointerup',()=>{spin.drag=false;if(!spin.moved)spin.v+=25;loop()});
+ const loop=()=>{cancelAnimationFrame(spin.raf);const step=()=>{if(spin.drag)return;spin.a+=spin.v;spin.v*=.985;g.setAttribute('transform',`rotate(${spin.a})`);if(Math.abs(spin.v)>.05)spin.raf=requestAnimationFrame(step)};spin.raf=requestAnimationFrame(step)}}
+function setupDoodle(){const c=$('dcv'),dpr=devicePixelRatio||1,w=c.parentElement.clientWidth-36,h=Math.max(220,Math.min(420,Math.round(w*.6)));
+ c.style.width=w+'px';c.style.height=h+'px';c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.lineCap='round';x.lineJoin='round';
+ let dn=false,px=0,py=0;const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}dn=true;[px,py]=pos(e);x.beginPath();x.globalCompositeOperation=pen.erase?'destination-out':'source-over';x.fillStyle=pen.c;x.arc(px,py,pen.w/2,0,7);x.fill()});
+ c.addEventListener('pointermove',e=>{if(!dn)return;const [nx,ny]=pos(e);x.globalCompositeOperation=pen.erase?'destination-out':'source-over';x.strokeStyle=pen.c;x.lineWidth=pen.erase?pen.w*2:pen.w;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();px=nx;py=ny});
+ ['pointerup','pointercancel'].forEach(ev=>c.addEventListener(ev,()=>{dn=false}))}
 /* ---------- start ---------- */
 const h=window.claude?.hot;
 h?.snapshot?.(()=>({tab:st.tab,A:st.A,B:st.B,C:st.C,di}));
