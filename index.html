@@ -121,6 +121,19 @@ input.bi{width:3.6em;font-size:22px;padding:6px 8px}
 .stars{font:700 20px Fredoka,sans-serif;margin-left:auto}
 details.mine{margin:0 0 12px}details.mine summary{cursor:pointer;font-weight:700;min-height:32px}
 a.golink{display:inline-block;background:var(--o);color:#fff;text-decoration:none;border-radius:14px;padding:12px 18px;font:600 18px/1.25 Fredoka,sans-serif}
+.qbox{margin-top:18px;box-shadow:inset 0 0 0 3px var(--o)}
+.qline{font:600 clamp(20px,3.6vw,26px)/2.3 Fredoka,sans-serif;margin-top:8px}
+input.qa{width:3.4em;font-size:22px;padding:4px 8px;margin:0 4px;vertical-align:middle}
+input.qa.good{border-color:var(--g);background:var(--gb)}
+.qcs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.qc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;min-width:120px}
+.qc.good{box-shadow:inset 0 0 0 4px var(--g)}
+.qarr{margin-top:6px}
+.qcnt{font:700 34px Fredoka,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:6px}
+.qc.dim{opacity:.35}
+.qwl{transform-box:fill-box;transform-origin:center}
+.fb.ok{animation:pop .4s ease-out}
+.qarr .cnt{animation:pop .35s ease-out}
 </style></head><body>
 <header><h1>SCool Learning · Coin maths<span class="en">SCool Learning · Math corner</span></h1>
 <div class="row" role="group" aria-label="Language"><button class="chip" id="len">English</button><button class="chip" id="lfr">Français</button></div></header>
@@ -162,6 +175,7 @@ a.golink{display:inline-block;background:var(--o);color:#fff;text-decoration:non
 <button id="split">Couper<span class="en">Split it</span></button></div>
 <div class="tip" id="atip"></div>
 </div></div>
+<div class="card qbox" id="qzA"></div>
 </section>
 
 <section id="colonnes" hidden>
@@ -182,6 +196,7 @@ a.golink{display:inline-block;background:var(--o);color:#fff;text-decoration:non
 <div class="dots" id="cdots"></div>
 <div class="tip">Les couleurs : <b class="o">orange</b> = le chiffre des unités travaille, <b class="b">bleu</b> = le chiffre des dizaines travaille, <b class="p">violet</b> = la retenue, <b class="g">vert</b> = on additionne.<span class="en">Colours: orange = the ones digit's job, blue = the tens digit's job, purple = the carry, green = adding up.</span></div>
 </div></div>
+<p style="margin:18px 0 0"><a class="golink" href="#pratique">À ton tour : essaie-en un →<span class="en">Your turn: try one →</span></a></p>
 </section>
 
 <section id="mesures" hidden>
@@ -201,6 +216,7 @@ a.golink{display:inline-block;background:var(--o);color:#fff;text-decoration:non
 <div class="card"><div class="facts" id="facts"></div><div class="tip" id="mtip"></div></div>
 <div class="card" style="margin-top:12px"><b id="btitle"></b><div class="bars" id="bars"></div></div>
 </div></div>
+<div class="card qbox" id="qzM"></div>
 </section>
 
 <section id="pratique" hidden>
@@ -500,7 +516,7 @@ function plan(T,Bn){
 const wig=el=>{if(!el)return;el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')};
 const fb=(h,k)=>{$('pfb').innerHTML=h;$('pfb').className='fb '+(k||'')};
 function newP(T,Bn){PS=plan(T,Bn);P.k=0;P.cells={...PS.base};P.boxok={};P.land=null;fb('');
- $('q22').classList.toggle('on',P.mode==='22');$('q31').classList.toggle('on',P.mode==='31');startTask()}
+ $('q22').classList.toggle('on',!P.own&&LV.p>=4);$('q31').classList.toggle('on',!P.own&&LV.p===3);startTask()}
 function startTask(){const s=PS.tasks[P.k];P.tap=[];P.miss=0;
  if(s.ty==='holder'||(s.ty==='add'&&s.first))Object.keys(P.cells).forEach(k=>{if(k.startsWith('carry_'))delete P.cells[k]});
  if(s.ty==='add'&&s.first)P.cells['p1_0']=['+','g'];
@@ -534,7 +550,7 @@ function drawPC(){
  else{tag=[T2('Vérifie avec la boîte','Check with the box'),'p'];big=T2('La méthode de la boîte','The box way');
   say=T2(`Je sépare ${PS.T} en ${s.tp.join(' + ')} et ${PS.Bn} en ${s.bp.join(' + ')}. Tape ce que fait chaque case. Quand c'est juste, regarde les chiffres se fondre !`,`Break ${PS.T} into ${s.tp.join(' + ')} and ${PS.Bn} into ${s.bp.join(' + ')}. Type what each box makes. When it's right, watch the numbers blend!`);
   ctl=`<div class="boxm" style="grid-template-columns:auto repeat(${s.bp.length},minmax(0,1fr))"><div class="h">${X('×')}</div>${s.bp.map(x=>`<div class="h">${x}</div>`).join('')}${s.tp.map(a=>`<div class="h">${a}</div>${s.bp.map(x=>`<div class="bxc" data-a="${a}" data-b="${x}">${boxIn(a,x)}</div>`).join('')}`).join('')}</div><div id="pdone"></div>`}
- $('pcard').innerHTML=`<span class="tag ${tag[1]}" style="background:${tc[tag[1]]}">${tag[0]}</span><p class="big">${X(big)}</p><p class="say">${X(say)}</p>${ctl}<p class="s" style="margin:12px 0 0;font-size:14px">${X(`${PS.T} × ${PS.Bn}`)}</p>`;
+ $('pcard').innerHTML=`<div class="row" style="gap:8px"><span class="tag ${tag[1]}" style="background:${tc[tag[1]]}">${tag[0]}</span>${P.own?`<span class="tag s">${T2('Ton problème','Your problem')}</span>`:lvTag('p')}</div><p class="big">${X(big)}</p><p class="say">${X(say)}</p>${ctl}<p class="s" style="margin:12px 0 0;font-size:14px">${X(`${PS.T} × ${PS.Bn}`)}</p>`;
  if($('pin')&&st.tab==='pratique')$('pin').focus({preventScroll:true});
 }
 const boxIn=(a,b)=>`<span class="hl">${X(`${a} × ${b}`)}</span><span class="row" style="justify-content:center;gap:6px"><input type="number" inputmode="numeric" class="bi" aria-label="${a} times ${b}"><button class="bok" aria-label="check">✓</button></span><span class="bh s"></span>`;
@@ -572,7 +588,7 @@ function checkTyped(){
  fb(X(h),'ok');startTask()}
 function showWhy(){
  const s=PS.tasks[P.k],box=$('pwhybox');if(!box)return;let h='';
- const chips=(start,step,n,lab)=>`<span class="hk" style="justify-content:flex-start">${Array.from({length:n},(_,k)=>`<span class="kc${k===n-1?' last':''}">${lab(start+step*(k+1),k+1)}</span>`).join('')}</span>`;
+ const chips=(start,step,n,lab)=>`<span class="hk" style="justify-content:flex-start">${Array.from({length:n},(_,k)=>`<span class="kc${k===n-1?' last':''}" style="animation-delay:${k*.3}s;animation-fill-mode:both">${lab(start+step*(k+1),k+1)}</span>`).join('')}</span>`;
  if(s.ty==='mult'){const {d,td,cu,prod}=s;
   if(!d||!td)h=T2(`Tout nombre fois 0 donne 0. Zéro groupe, c'est rien du tout !`,`Anything times 0 is 0. Zero groups is nothing at all!`);
   else{const g=Math.max(d,td),n=Math.min(d,td);h=T2(`${d} × ${td} : on compte par ${g}, ${n} fois.`,`${d} × ${td}: count by ${g}s, ${n} time${n>1?'s':''}.`)+chips(0,g,n,(v,k)=>T2(`${v} = ${k} fois`,`${v} = ${k} time${k>1?'s':''}`))+T2(`Donc ${d} × ${td} = ${prod}.`,`So ${d} × ${td} = ${prod}.`)}
@@ -593,28 +609,140 @@ function boxDone(){
  P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();
  $('pdone').innerHTML=X(`<p class="say" style="margin-top:12px">${prods.join(' + ')} = <b class="g">${PS.ans}</b>. ${T2('Même réponse que les colonnes. Ça marche !','Same answer as the columns. It works!')}</p>
 <div class="win">⭐ ${T2(`Bravo ! ${PS.T} × ${PS.Bn} = ${PS.ans}. Tu l'as fait toi-même !`,`Great job! ${PS.T} × ${PS.Bn} = ${PS.ans}. You did it yourself!`)}</div>
-<div class="row" style="margin-top:12px"><button class="go" id="pagain">${T2('Un autre problème','Another problem')}</button></div>`);
+${choiceRow('p')}`);
  fb('')}
 const showStars=()=>{$('qstars').innerHTML=P.stars?`⭐ ${P.stars} <span class="s" style="font-size:15px">${T2('réussis','done')}</span>`:''};
-function rndP(){if(P.mode==='22')newP(R(12,98),R(12,98));else newP(R(102,989),R(2,9));$('qerr').textContent=''}
+function rndP(){const [T,B]=genP(LV.p);P.own=false;newP(T,B);$('qerr').textContent=''}
 $('pg').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(c)tapP(c.dataset.id)});
 $('pcard').addEventListener('click',e=>{
  if(e.target.closest('#pchk'))checkTyped();else if(e.target.closest('#pwhy'))showWhy();
  else if(e.target.closest('.bok'))boxCheck(e.target.closest('.bxc'));
- else if(e.target.closest('#pagain'))rndP();
+ else if(e.target.closest('[data-nx]')){LV.p=Math.min(LVK.p,LV.p+1);saveLV();rndP()}else if(e.target.closest('[data-ag]'))rndP();
  else{const h=e.target.closest('.hop');if(h)hopPlay(h)}});
 $('pcard').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='pin')checkTyped();else if(e.target.classList.contains('bi'))boxCheck(e.target.closest('.bxc'))});
-$('q22').addEventListener('click',()=>{P.mode='22';rndP()});$('q31').addEventListener('click',()=>{P.mode='31';rndP()});
+$('q22').addEventListener('click',()=>{LV.p=4;saveLV();rndP()});$('q31').addEventListener('click',()=>{LV.p=3;saveLV();rndP()});
 $('qnew').addEventListener('click',rndP);
 $('quse').addEventListener('click',()=>{const T=+$('qt').value,Bn=+$('qb').value;
  if(!Number.isInteger(T)||!Number.isInteger(Bn)||T<10||T>999||Bn<1||Bn>99){$('qerr').innerHTML=T2('Le nombre du haut : de 10 à 999. Le nombre du bas : de 1 à 99.','Top number: 10 to 999. Bottom number: 1 to 99.');return}
- $('qerr').textContent='';P.mode=Bn>9?'22':'31';newP(T,Bn)});
+ $('qerr').textContent='';P.own=true;newP(T,Bn)});
 
+/* ---------- levelled "Your turn" questions for tabs 1 and 3 (and levels for tab 4) ---------- */
+const LVK={a:4,m:4,p:5};const LV={a:1,m:1,p:1};
+try{const o=JSON.parse(localStorage.getItem('scool-lv')||'{}');for(const k in LVK)if(o[k]>=1&&o[k]<=LVK[k])LV[k]=o[k]|0}catch(_){}
+const saveLV=()=>{try{localStorage.setItem('scool-lv',JSON.stringify(LV))}catch(_){}};
+const lvTag=k=>`<span class="tag s" style="background:color-mix(in srgb,var(--soft) 20%,transparent)">${T2(`Niveau ${LV[k]} sur ${LVK[k]}`,`Level ${LV[k]} of ${LVK[k]}`)}</span>`;
+const choiceRow=k=>`<p class="say" style="margin-top:10px">${T2("Prêt pour le suivant ? Ou tu veux le refaire pour bien voir le motif ? C'est toi qui choisis !","Ready for the next one? Or go through it again to get the pattern? It's all up to you!")}</p><div class="row" style="margin-top:8px"><button class="go" data-nx="${k}">${LV[k]<LVK[k]?T2('Prêt pour le suivant →','Ready for the next →'):T2('Un autre →','Another one →')}</button><button data-ag="${k}">${T2('Encore une fois ↻','Go through it again ↻')}</button></div>`;
+const chipsC=(step,n,start=0,lab)=>`<span class="hk" style="justify-content:flex-start">${Array.from({length:n},(_,k)=>{const v=start+step*(k+1);return `<span class="kc${k===n-1?' last':''}" style="animation-delay:${k*.3}s;animation-fill-mode:both">${lab?lab(v,k+1):T2(`${v} = ${k+1} fois`,`${v} = ${k+1} time${k?'s':''}`)}</span>`}).join('')}</span>`;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const dotsHTML=(r,c,cut)=>{const d=Math.max(12,Math.min(26,Math.floor(260/Math.max(r,c))));return `<div class="arr qarr" style="--d:${d}px">${Array.from({length:r},()=>`<div class="arow">${Array.from({length:c},(_,x)=>(cut&&x===5?'<i class="cut"></i>':'')+`<i class="dot ${cut&&x>=5?'b2':''}"></i>`).join('')}</div>`).join('')}</div>`};
+function rectSVG(L,W,lt,wt,grid,u0){const u=u0||Math.max(14,Math.min(30,Math.floor(300/L))),pad=28,w=L*u+pad*2,h=W*u+pad*2;let s='';
+ if(grid){for(let y=0;y<W;y++)for(let x=0;x<L;x++)s+=`<rect class="sq" x="${pad+x*u}" y="${pad+y*u}" width="${u}" height="${u}"/>`}
+ else s+=`<rect class="sq" x="${pad}" y="${pad}" width="${L*u}" height="${W*u}"/>`;
+ s+=`<rect x="${pad}" y="${pad}" width="${L*u}" height="${W*u}" fill="none" stroke="var(--o)" stroke-width="5" rx="2"/>`;
+ for(let y=0;y<W;y++)s+=`<rect class="frow" x="${pad}" y="${pad+y*u}" width="${L*u}" height="${u}" fill="var(--b)" opacity="0"/>`;
+ s+=`<rect class="fence" x="${pad}" y="${pad}" width="${L*u}" height="${W*u}" fill="none" stroke="var(--o)" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" opacity="0"/>`;
+ s+=`<text class="lbl" x="${pad+L*u/2}" y="${pad-13}">${lt}</text><text class="lbl qwl" x="${pad-14}" y="${pad+W*u/2}">${wt}</text><text class="qcnt" x="${pad+L*u/2}" y="${pad+W*u/2}" style="font-size:${Math.max(16,Math.min(34,Math.round(Math.min(L,W)*u*.7)))}px"></text>`;
+ return `<svg class="qrect" viewBox="0 0 ${w} ${h}" style="width:${Math.min(w,360)}px" role="img" aria-label="rectangle">${s}</svg>`}
+
+function countRows(box,c){const rows=[...box.querySelectorAll('.qarr .arow')];rows.forEach((r,k)=>setTimeout(()=>{r.classList.add('lit');r.insertAdjacentHTML('beforeend',`<span class="cnt">${(k+1)*c}</span>`)},HOPRM?0:300+k*600))}
+function spinTo(box,r,c){const a=box.querySelector('.qarr');if(!a)return;a.classList.add('spin');setTimeout(()=>{a.outerHTML=dotsHTML(r,c)},HOPRM?0:270)}
+function fenceFill(box,L,W,P){const sv=box.querySelector('.qrect');if(!sv)return;const f=sv.querySelector('.fence'),rows=[...sv.querySelectorAll('.frow')],t=sv.querySelector('.qcnt');
+ f.setAttribute('opacity','1');f.style.transition=HOPRM?'none':'stroke-dashoffset 1.6s ease-in-out';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.strokeDashoffset='0'}));
+ const t1=HOPRM?0:1700;setTimeout(()=>{t.style.fill='var(--o)';t.textContent=P},t1);
+ rows.forEach((r,k)=>setTimeout(()=>{r.setAttribute('opacity','.45');t.style.fill='var(--b)';t.textContent=(k+1)*L},HOPRM?0:t1+900+k*500))}
+function genA(lv){
+ if(lv===1){const r=R(2,5),c=R(2,5);return{title:T2('Compte les points','Count the dots'),visual:dotsHTML(r,c),
+  ask:T2('Combien de rangées ? Combien dans chaque rangée ? Combien en tout ?','How many rows? How many in each row? How many altogether?'),
+  form:`${T2('Rangées','Rows')} {0} &nbsp; ${T2('Dans chaque rangée','In each row')} {1} &nbsp; ${T2('En tout','Altogether')} {2}`,want:[r,c,r*c],
+  yes:T2(`Oui ! ${r} rangées de ${c}, donc ${r} × ${c} = ${r*c}.`,`Yes! ${r} rows of ${c}, so ${r} × ${c} = ${r*c}.`),
+  why:T2(`Compte les rangées de haut en bas, puis les points dans une rangée. Ensuite, compte par ${c}, ${r} fois :`,`Count the rows top to bottom, then the dots in one row. Then count by ${c}s, ${r} times:`)+chipsC(c,r),onRight:box=>countRows(box,c)}}
+ if(lv===2){const c=R(3,9),n=R(5,8),bl=new Set(shuffle(Array.from({length:n-2},(_,k)=>k+1)).slice(0,2));let bi=0;const want=[];
+  const seq=Array.from({length:n},(_,k)=>{if(bl.has(k)){want.push(c*(k+1));return `{${bi++}}`}return c*(k+1)}).join(', ');want.push(n*c);
+  return{title:T2('Compte par bonds','Skip count'),visual:dotsHTML(n,c),ask:T2(`Compte par bonds de ${c}. Remplis les trous, puis la multiplication.`,`Skip count by ${c}s. Fill in the gaps, then the multiplication.`),
+  form:`${seq}<br>${n} × ${c} = {${bi}}`,want,yes:T2(`Oui ! ${n} bonds de ${c}, ça fait ${n*c}.`,`Yes! ${n} hops of ${c} makes ${n*c}.`),
+  why:T2(`Chaque bond ajoute ${c}. Chaque rangée de points, c'est un bond.`,`Each hop adds ${c}. Each row of dots is one hop.`)+chipsC(c,n),onRight:box=>countRows(box,c)}}
+ if(lv===3){
+  if(R(0,1)){let a=R(3,9),b=R(3,9);if(a===b)b=a===9?8:a+1;return{title:T2('Tourne-le','Turn it'),visual:dotsHTML(a,b),
+   ask:T2(`${a} × ${b} = ${a*b}. Si on tourne les points, combien font ${b} × ${a} ?`,`${a} × ${b} = ${a*b}. If we turn the dots, what is ${b} × ${a}?`),form:`${b} × ${a} = {0}`,want:[a*b],
+   yes:T2(`Oui ! ${b} × ${a} = ${a*b}. L'ordre ne change pas la réponse.`,`Yes! ${b} × ${a} = ${a*b}. The order doesn't change the answer.`),
+   why:T2(`Tourner les points ne change pas combien il y en a. ${a} rangées de ${b} ou ${b} rangées de ${a} : le même nombre de points !`,`Turning the dots doesn't change how many there are. ${a} rows of ${b} or ${b} rows of ${a}: the same number of dots!`),onRight:box=>{spinTo(box,b,a);setTimeout(()=>countRows(box,a),HOPRM?0:400)}}}
+  const a=R(3,9),b=R(6,9);return{title:T2('Coupe-le','Split it'),visual:dotsHTML(a,b,true),
+   ask:T2(`Coupe ${a} × ${b} en deux petits calculs faciles.`,`Split ${a} × ${b} into two easy little sums.`),
+   form:`${a} × ${b} = <span class="o">${a} × 5</span> + <span class="b">${a} × ${b-5}</span><br>= {0} + {1} = {2}`,want:[a*5,a*(b-5),a*b],
+   yes:T2(`Oui ! ${a*5} + ${a*(b-5)} = ${a*b}.`,`Yes! ${a*5} + ${a*(b-5)} = ${a*b}.`),
+   why:T2(`Le côté <b class="o">orange</b> : ${a} rangées de 5. Le côté <b class="b">bleu</b> : ${a} rangées de ${b-5}. Compte par 5, ${a} fois :`,`The <b class="o">orange</b> side: ${a} rows of 5. The <b class="b">blue</b> side: ${a} rows of ${b-5}. Count by 5s, ${a} times:`)+chipsC(5,a)+T2(`Puis compte par ${b-5}, ${a} fois, et additionne les deux.`,`Then count by ${b-5}s, ${a} times, and add the two.`),onRight:box=>countRows(box,b)}}
+ const a=R(2,9),b=R(2,9),k=R(0,3),A=[a*10,a,a*10,a*100][k],B=[b,b*10,b*10,b][k],[da,za]=zsplit(A),[db,zb]=zsplit(B),z=za+zb;
+ return{title:T2('Les zéros qui sautent','The hopping zeros'),ask:T2('Écrase les chiffres de devant, puis fais sauter les zéros.','Smash the front numbers, then hop the zeros over.'),form:`${A} × ${B} = {0}`,want:[A*B],
+  yes:T2(`Oui ! ${A} × ${B} = ${A*B}. Regarde :`,`Yes! ${A} × ${B} = ${A*B}. Watch:`),
+  why:T2(`Les chiffres de devant : ${da} × ${db} = ?`,`The front numbers: ${da} × ${db} = ?`)+chipsC(Math.max(da,db),Math.min(da,db))+T2(`Puis ${z>1?`les ${z} zéros sautent`:'le zéro saute'} à côté.`,`Then ${z>1?`the ${z} zeros hop`:'the zero hops'} over.`),
+  onRight:box=>{const w=box.querySelector('.qwb');w.innerHTML=hopCell(A,B);hopPlay(w.querySelector('.hop'))}}
+}
+function showW(box,L,W,P){const w=box.querySelector('.qwl');if(w){w.textContent=W;w.style.fill='var(--g)';if(!HOPRM)w.animate([{transform:'scale(0)'},{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:600})}fenceFill(box,L,W,P)}
+function genM(lv){
+ const P_=T2('Périmètre','Perimeter'),A_=T2('Aire','Area'),u_=T2('unités','units'),su_=T2('unités carrées','square units');
+ if(lv<=2){const L=lv===1?R(3,6):R(5,10),W=lv===1?R(2,4):R(3,8),P=2*(L+W);
+  return{title:lv===1?T2('Le jardin et la clôture','The garden and the fence'):T2('Sans les carrés','Without the squares'),visual:rectSVG(L,W,L,W,lv===1),
+  ask:lv===1?T2(`Trouve le périmètre (la clôture) et l'aire (le jardin).`,`Find the perimeter (the fence) and the area (the garden).`):T2(`Les carrés sont cachés ! Utilise la longueur et la largeur.`,`The squares are hidden! Use the length and the width.`),
+  form:`<b class="o">${P_}</b> {0} ${u_}<br><b class="b">${A_}</b> {1} ${su_}`,want:[P,L*W],
+  yes:T2(`Oui ! Clôture : ${P}. Jardin : ${L*W}.`,`Yes! Fence: ${P}. Garden: ${L*W}.`),
+  why:T2(`<b class="o">Périmètre</b> = tout autour : ${L} + ${W} + ${L} + ${W} = ?<br><b class="b">Aire</b> = les carrés à l'intérieur : ${W} rangées de ${L}, donc ${L} × ${W} = ?`,`<b class="o">Perimeter</b> = all the way around: ${L} + ${W} + ${L} + ${W} = ?<br><b class="b">Area</b> = the squares inside: ${W} rows of ${L}, so ${L} × ${W} = ?`),onRight:box=>fenceFill(box,L,W,P)}}
+ if(lv===3){const md=R(0,1)?'p':'a',val=md==='p'?[12,16,20,24][R(0,3)]:[12,16,24,36][R(0,3)],sh=[];
+  if(md==='p'){const h=val/2;for(let w=1;w<=h-w;w++)sh.push([h-w,w])}else{for(let w=1;w*w<=val;w++)if(val%w===0)sh.push([val/w,w])}
+  const pick=shuffle(sh).slice(0,3),sc=v=>md==='p'?v[0]*v[1]:-2*(v[0]+v[1]),best=pick.reduce((b,v,i)=>sc(v)>sc(pick[b])?i:b,0),mx=Math.max(...pick.map(v=>v[0])),u=Math.max(8,Math.floor(150/mx));
+  return{title:md==='p'?T2('Même clôture','Same fence'):T2('Même jardin','Same garden'),
+   ask:md==='p'?T2(`Toutes ces formes ont un périmètre de ${val}. Touche celle qui a le plus grand jardin.`,`All these shapes have a perimeter of ${val}. Tap the one with the biggest garden.`):T2(`Toutes ces formes ont une aire de ${val}. Touche celle qui a la clôture la plus courte.`,`All these shapes have an area of ${val}. Tap the one with the shortest fence.`),
+   choices:pick.map(([L,W])=>rectSVG(L,W,L,W,true,u)+`<b>${X(`${L} × ${W}`)}</b>`),right:best,
+   hint:md==='p'?T2(`Pas celle-là. Plus c'est carré, plus le jardin est grand.`,`Not that one. The closer to a square, the bigger the garden.`):T2(`Pas celle-là. Plus c'est carré, plus la clôture est courte.`,`Not that one. The closer to a square, the shorter the fence.`),
+   yes:T2('Oui ! La plus carrée gagne.','Yes! The most square one wins.'),
+   onRight:box=>{box.querySelectorAll('.qc').forEach((b,i)=>{if(i!==best)b.classList.add('dim');else if(!HOPRM)b.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:600})});const [L,W]=pick[best];fenceFill(box.querySelectorAll('.qc')[best],L,W,2*(L+W))},
+   why:pick.map(([L,W])=>md==='p'?T2(`${L} × ${W} : aire ${L*W}`,`${L} × ${W}: area ${L*W}`):T2(`${L} × ${W} : périmètre ${L} + ${W} + ${L} + ${W} = ${2*(L+W)}`,`${L} × ${W}: perimeter ${L} + ${W} + ${L} + ${W} = ${2*(L+W)}`)).join('<br>')}}
+ const L=R(3,9),W=R(2,8),A=L*W,P=2*(L+W);
+ if(R(0,1))return{title:T2('Le côté manquant','The missing side'),visual:rectSVG(L,W,L,'?',false),
+  ask:T2(`L'aire est ${A} unités carrées. La longueur est ${L}. Quelle est la largeur ?`,`The area is ${A} square units. The length is ${L}. What is the width?`),form:`${T2('Largeur','Width')} = {0}`,want:[W],
+  yes:T2(`Oui ! ${L} × ${W} = ${A}.`,`Yes! ${L} × ${W} = ${A}.`),why:T2(`${L} × ? = ${A}. Compte par ${L} jusqu'à ${A} :`,`${L} × ? = ${A}. Count by ${L}s until you reach ${A}:`)+chipsC(L,W),onRight:box=>showW(box,L,W,P)};
+ return{title:T2('Le côté manquant','The missing side'),visual:rectSVG(L,W,L,'?',false),
+  ask:T2(`Le périmètre est ${P} unités. La longueur est ${L}. Quelle est la largeur ?`,`The perimeter is ${P} units. The length is ${L}. What is the width?`),form:`${T2('Largeur','Width')} = {0}`,want:[W],
+  yes:T2(`Oui ! ${L} + ${W} + ${L} + ${W} = ${P}.`,`Yes! ${L} + ${W} + ${L} + ${W} = ${P}.`),
+  why:T2(`La clôture fait ${P}. Les deux longueurs : ${L} + ${L} = ${2*L}. Il reste ${P} − ${2*L} = ${P-2*L} pour les deux largeurs. Une largeur, c'est la moitié de ${P-2*L}.`,`The fence is ${P}. The two lengths: ${L} + ${L} = ${2*L}. That leaves ${P} − ${2*L} = ${P-2*L} for the two widths. One width is half of ${P-2*L}.`),onRight:box=>showW(box,L,W,P)}
+}
+const QZ={};
+const qfb=(Z,h,k)=>{const f=Z.box.querySelector('.qfb');f.innerHTML=h;f.className='fb qfb '+(k||'')};
+function quiz(k,boxId,gen){const Z={k,box:$(boxId),gen,q:null,miss:0,done:false};QZ[k]=Z;
+ Z.box.addEventListener('click',e=>{
+  if(e.target.closest('.qchk'))return qCheck(Z);
+  if(e.target.closest('.qwhy')){Z.box.querySelector('.qwb').innerHTML=X(Z.q.why);return}
+  const c=e.target.closest('.qc');if(c){if(!Z.done)qPick(Z,+c.dataset.c,c);return}
+  if(e.target.closest('[data-nx]')){LV[k]=Math.min(LVK[k],LV[k]+1);saveLV();return qNew(Z)}
+  if(e.target.closest('[data-ag]'))return qNew(Z);
+  const h=e.target.closest('.hop');if(h)hopPlay(h)});
+ Z.box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('qa'))qCheck(Z)});
+ qNew(Z)}
+function qNew(Z){const q=Z.q=Z.gen(LV[Z.k]);Z.miss=0;Z.done=false;
+ const form=q.form?q.form.replace(/\{(\d)\}/g,(m,i)=>`<input type="number" inputmode="numeric" class="qa" data-i="${i}" aria-label="answer ${+i+1}">`):'';
+ Z.box.innerHTML=`<div class="row" style="gap:8px"><span class="tag o" style="background:var(--ob)">${T2('À ton tour !','Your turn!')}</span>${lvTag(Z.k)}</div>
+<p class="big" style="font-size:clamp(24px,4vw,32px)">${q.title}</p>${q.visual||''}<p class="say" style="margin-top:10px">${X(q.ask)}</p>
+${form?`<div class="qline">${X(form)}</div>`:''}${q.choices?`<div class="qcs">${q.choices.map((c,i)=>`<button class="qc" data-c="${i}">${c}</button>`).join('')}</div>`:''}
+<div class="row" style="margin-top:12px">${form?`<button class="go qchk">${T2('Vérifier','Check')}</button>`:''}<button class="qwhy">${T2('Montre-moi pourquoi','Show me why')}</button></div>
+<div class="qwb say" style="margin-top:10px"></div><p class="fb qfb" aria-live="polite"></p><div class="qdone"></div>`}
+function qCheck(Z){if(Z.done)return;const ins=[...Z.box.querySelectorAll('.qa')];
+ if(ins.some(i=>i.value===''))return qfb(Z,T2('Remplis toutes les cases.','Fill in every box.'),'no');
+ let ok=true;ins.forEach(i=>{const r=+i.value===Z.q.want[+i.dataset.i];i.classList.toggle('good',r);if(!r){ok=false;wig(i)}});
+ if(!ok){Z.miss++;return qfb(Z,T2('Pas tout à fait. Les cases qui ont bougé sont à revoir. Essaie encore, ou touche « Montre-moi pourquoi ».','Not quite. The boxes that wiggled need another look. Try again, or tap "Show me why".'),'no')}
+ ins.forEach(i=>i.disabled=true);qWin(Z)}
+function qPick(Z,i,el){if(i===Z.q.right){el.classList.add('good');qWin(Z)}else{Z.miss++;wig(el);qfb(Z,Z.q.hint,'no')}}
+function qWin(Z){Z.done=true;P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();
+ qfb(Z,'⭐ '+X(Z.q.yes),'ok');if(Z.q.onRight)Z.q.onRight(Z.box);Z.box.querySelector('.qdone').innerHTML=choiceRow(Z.k)}
+function genP(lv){let T,B;
+ if(lv===1){do{T=R(11,44);B=R(2,4)}while([...String(T)].some(d=>d*B>9))}
+ else if(lv===2){do{T=R(13,98);B=R(3,9)}while([...String(T)].every(d=>d*B<10))}
+ else if(lv===3){T=R(102,989);B=R(2,9)}else if(lv===4){T=R(12,39);B=R(11,29)}else{T=R(12,98);B=R(12,98)}
+ return[T,B]}
 /* ---------- start ---------- */
 const h=window.claude?.hot;
 h?.snapshot?.(()=>({tab:st.tab,A:st.A,B:st.B,C:st.C,di}));
 function start(d){if(d&&d.B){Object.assign(st,{A:d.A||st.A,B:d.B,C:d.C||st.C});if(!location.hash&&d.tab)st.tab=d.tab;di=Math.min(DS.length-1,d.di|0)}
- setEn();route();drawD(null);drawA();loadC(true);drawM();showStars();rndP()}
+ setEn();route();drawD(null);drawA();loadC(true);drawM();showStars();rndP();quiz('a','qzA',genA);quiz('m','qzM',genM)}
 h?.ready?h.ready(start):start(h?.data);
 }
 </script>
