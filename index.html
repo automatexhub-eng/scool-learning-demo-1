@@ -134,6 +134,14 @@ input.qa.good{border-color:var(--g);background:var(--gb)}
 .qwl{transform-box:fill-box;transform-origin:center}
 .fb.ok{animation:pop .4s ease-out}
 .qarr .cnt{animation:pop .35s ease-out}
+#printout{display:none}
+.pitem{break-inside:avoid;border:2px solid #bbb;border-radius:14px;padding:14px;margin:0 0 14px}
+.pcol{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}
+.pitem ol{margin:6px 0 0;padding-left:1.4em}.pitem li{margin:0 0 6px}
+.pitem .qarr .dot{--d:14px}
+@media print{body>*:not(#printout){display:none!important}#printout{display:block!important}
+ :root{color-scheme:light}body{background:#fff;color:#000;font-size:14px}*{animation:none!important}
+ .pitem .qrect{max-width:240px}}
 </style></head><body>
 <header><h1>SCool Learning · Coin maths<span class="en">SCool Learning · Math corner</span></h1>
 <div class="row" role="group" aria-label="Language"><button class="chip" id="len">English</button><button class="chip" id="lfr">Français</button></div></header>
@@ -150,7 +158,8 @@ input.qa.good{border-color:var(--g);background:var(--gb)}
 </div></div>
 </section>
 <div class="divider"><h2>Les maths à pratiquer<span class="en">The math to work on</span></h2>
-<p class="lead">Choisis un onglet. L'onglet 4, c'est ton tour !<span class="en">Pick a tab. Tab 4 is your turn!</span></p></div>
+<p class="lead">Choisis un onglet. L'onglet 4, c'est ton tour !<span class="en">Pick a tab. Tab 4 is your turn!</span></p>
+<div class="row"><button id="prn">🖨️ Imprimer mes étapes<span class="en">🖨️ Print my steps</span></button><span id="prnN" class="s"></span><button id="prnClr">Effacer ma liste<span class="en">Clear my list</span></button></div></div>
 <nav id="nav">
 <a href="#groupes" data-t="groupes">1. Multiplier, c'est quoi ?<span class="en">What is multiplying?</span></a>
 <a href="#colonnes" data-t="colonnes">2. La multiplication en colonnes<span class="en">Column multiplication</span></a>
@@ -236,6 +245,7 @@ input.qa.good{border-color:var(--g);background:var(--gb)}
 </div>
 </section>
 
+<div id="printout"></div>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -606,7 +616,7 @@ function boxCheck(cell){
 function boxDone(){
  const s=PS.tasks[P.k],prods=[];s.tp.forEach(a=>s.bp.forEach(x=>prods.push(a*x)));
  if(Object.keys(P.boxok).length<prods.length)return;
- P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();
+ P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();logDone({t:'col',T:PS.T,Bn:PS.Bn});
  $('pdone').innerHTML=X(`<p class="say" style="margin-top:12px">${prods.join(' + ')} = <b class="g">${PS.ans}</b>. ${T2('Même réponse que les colonnes. Ça marche !','Same answer as the columns. It works!')}</p>
 <div class="win">⭐ ${T2(`Bravo ! ${PS.T} × ${PS.Bn} = ${PS.ans}. Tu l'as fait toi-même !`,`Great job! ${PS.T} × ${PS.Bn} = ${PS.ans}. You did it yourself!`)}</div>
 ${choiceRow('p')}`);
@@ -731,18 +741,35 @@ function qCheck(Z){if(Z.done)return;const ins=[...Z.box.querySelectorAll('.qa')]
  if(!ok){Z.miss++;return qfb(Z,T2('Pas tout à fait. Les cases qui ont bougé sont à revoir. Essaie encore, ou touche « Montre-moi pourquoi ».','Not quite. The boxes that wiggled need another look. Try again, or tap "Show me why".'),'no')}
  ins.forEach(i=>i.disabled=true);qWin(Z)}
 function qPick(Z,i,el){if(i===Z.q.right){el.classList.add('good');qWin(Z)}else{Z.miss++;wig(el);qfb(Z,Z.q.hint,'no')}}
-function qWin(Z){Z.done=true;P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();
+function qWin(Z){Z.done=true;logDone({t:'q',h:qSnap(Z.q)});P.stars++;try{localStorage.setItem('scool-stars',P.stars)}catch(_){}showStars();
  qfb(Z,'⭐ '+X(Z.q.yes),'ok');if(Z.q.onRight)Z.q.onRight(Z.box);Z.box.querySelector('.qdone').innerHTML=choiceRow(Z.k)}
 function genP(lv){let T,B;
  if(lv===1){do{T=R(11,44);B=R(2,4)}while([...String(T)].some(d=>d*B>9))}
  else if(lv===2){do{T=R(13,98);B=R(3,9)}while([...String(T)].every(d=>d*B<10))}
  else if(lv===3){T=R(102,989);B=R(2,9)}else if(lv===4){T=R(12,39);B=R(11,29)}else{T=R(12,98);B=R(12,98)}
  return[T,B]}
+/* ---------- printable steps: everything she finished, for school ---------- */
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem('scool-log')||'[]')}catch(_){}
+const saveLog=()=>{try{localStorage.setItem('scool-log',JSON.stringify(LOG.slice(-40)))}catch(_){}};
+const showLogN=()=>{$('prnN').innerHTML=LOG.length?T2(`${LOG.length} à imprimer`,`${LOG.length} ready to print`):T2('Rien encore : finis un problème !','Nothing yet: finish a problem!')};
+function logDone(item){LOG.push(item);LOG=LOG.slice(-40);saveLog();showLogN()}
+function qSnap(q){const filled=q.form?q.form.replace(/\{(\d)\}/g,(m,i)=>`<b class="g">${q.want[+i]}</b>`):'';
+ return `<h3 style="margin:0 0 6px">${q.title}</h3>${q.visual||''}<p class="say">${X(q.ask)}</p>${filled?`<p class="qline" style="line-height:1.6">${X(filled)}</p>`:''}${q.choices?`<div class="qcs">${q.choices[q.right]}</div>`:''}<p class="say">${X(q.why)}</p><p class="g"><b>${X(q.yes)}</b></p>`}
+function colSnap(T,Bn){const C=build(T,Bn),bi=C.S.findIndex(s=>s.box),last=bi-1,cells=C.states[last],W=C.W;
+ const grid=`<div class="grid" style="--n:${W+1};--cw:40px;--fs:30px">${C.rows.map(r=>r==='rule'?'<div class="rule"></div>':Array.from({length:W+1},(_,c)=>{const v=cells[r+'_'+c];return `<div class="${['c',r==='carry'||r==='ac'?'sm':'',v?v[1]:'',v&&v[2]||''].join(' ')}"><span>${v?X(v[0]):''}</span></div>`}).join('')).join('')}</div>`;
+ const steps=C.S.slice(0,last).map(s=>`<li><b>${X(s.big)}</b><br>${X(s.say)}</li>`).join('');
+ const {tp,bp,ans}=C.S[bi].box,prods=[];tp.forEach(a=>bp.forEach(x=>prods.push(a*x)));
+ return `<h3 style="margin:0 0 8px">${X(`${T} × ${Bn} = `)}<span class="g">${ans}</span></h3><div class="pcol">${grid}<ol>${steps}<li><b>${T2('Vérifie avec la boîte','Check with the box')}</b><br>${X(tp.map(a=>bp.map(x=>`${a} × ${x} = ${a*x}`).join(' · ')).join(' · '))}<br>${prods.join(' + ')} = <b class="g">${ans}</b></li></ol></div>`}
+$('prn').addEventListener('click',()=>{if(!LOG.length){showLogN();return}
+ const d=new Date().toLocaleDateString(st.lang==='fr'?'fr-CA':'en-CA',{year:'numeric',month:'long',day:'numeric'});
+ $('printout').innerHTML=`<h1 style="font-size:28px;margin:0 0 4px">SCool Learning</h1><p class="s" style="margin:0 0 14px">${T2('Mes étapes, pour l\'école','My steps, for school')} · ${d}</p>`+LOG.map(it=>`<div class="pitem">${it.t==='col'?colSnap(it.T,it.Bn):it.h}</div>`).join('');
+ print()});
+$('prnClr').addEventListener('click',()=>{if(!LOG.length)return;if(confirm(st.lang==='fr'?'Effacer la liste à imprimer ?':'Clear the list of finished problems?')){LOG=[];saveLog();showLogN()}});
 /* ---------- start ---------- */
 const h=window.claude?.hot;
 h?.snapshot?.(()=>({tab:st.tab,A:st.A,B:st.B,C:st.C,di}));
 function start(d){if(d&&d.B){Object.assign(st,{A:d.A||st.A,B:d.B,C:d.C||st.C});if(!location.hash&&d.tab)st.tab=d.tab;di=Math.min(DS.length-1,d.di|0)}
- setEn();route();drawD(null);drawA();loadC(true);drawM();showStars();rndP();quiz('a','qzA',genA);quiz('m','qzM',genM)}
+ setEn();route();drawD(null);drawA();loadC(true);drawM();showStars();rndP();quiz('a','qzA',genA);quiz('m','qzM',genM);showLogN()}
 h?.ready?h.ready(start):start(h?.data);
 }
 </script>
