@@ -900,6 +900,15 @@ function keyThock(){const a=ac(),t=a.currentTime;
  const f=185+Math.random()*30,o=a.createOscillator(),g=a.createGain(),lp0=a.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f,t+.02);lp0.type='lowpass';lp0.frequency.value=900;lp0.Q.value=.3;
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+.055);o.connect(lp0).connect(g).connect(a.destination);o.start(t);o.stop(t+.07);
  const n=a.createBufferSource(),lp=a.createBiquadFilter(),ng=a.createGain();n.buffer=KB;lp.type='lowpass';lp.frequency.value=1100+Math.random()*250;lp.Q.value=.4;ng.gain.value=.28;n.connect(lp).connect(ng).connect(a.destination);n.start(t+.002)}
+/* the sponge: four quick back-and-forth scrubs (made by the page, no recording) */
+function scrub(){if(!SOUNDOK||popStyle==='off')return;const a=ac(),t0=a.currentTime;
+ const n=noise(a),bp=a.createBiquadFilter(),hp=a.createBiquadFilter(),g=a.createGain();
+ bp.type='bandpass';bp.Q.value=.9;hp.type='highpass';hp.frequency.value=700;g.gain.value=0;
+ n.connect(hp).connect(bp).connect(g).connect(a.destination);
+ for(let i=0;i<4;i++){const t=t0+i*.2,up=i%2===0;
+  bp.frequency.setValueAtTime(up?1500:3200,t);bp.frequency.linearRampToValueAtTime(up?3200:1500,t+.17);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.04);g.gain.linearRampToValueAtTime(.22,t+.12);g.gain.linearRampToValueAtTime(0,t+.18)}
+ n.start(t0);n.stop(t0+.85)}
 function popTick(){if(!SOUNDOK||popStyle==='off')return;if(popStyle==='key')return keyThock();try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(180,t+.08);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g).connect(a.destination);o.start();o.stop(t+.12)}catch(_){}}
 /* the break screen */
 const PENS=['#e53935','#f07b12','#f6c90e','#14a35a','#2b74f0','#9b3fc6','#e84aa8','#1e2233'];
@@ -921,7 +930,7 @@ function closeBreak(){breakOn=false;stopSound();cancelAnimationFrame(spin.raf);$
 $('brk').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#bback')||t.closest('#bback2'))return closeBreak();
  if(t.closest('#bmore')){brkLeft=60;$('bend').innerHTML='';return}
- if(t.closest('#pwipe')){const c=$('pcv');c.getContext('2d').clearRect(0,0,c.width,c.height);document.querySelectorAll('.pb').forEach((b,i)=>setTimeout(()=>b.classList.remove('popped'),i*25));return}
+ if(t.closest('#pwipe')){scrub();const c=$('pcv');c.getContext('2d').clearRect(0,0,c.width,c.height);document.querySelectorAll('.pb').forEach((b,i)=>setTimeout(()=>b.classList.remove('popped'),i*25));return}
  const ps=t.closest('[data-ps]');if(ps){const k=ps.dataset.ps;if(k!=='off'&&!SOUNDOK)return askSnd('p:'+k);popStyle=k;markPs();if(k!=='off')popTick();return}
  const pb=t.closest('.pb');if(pb){if(!pb.classList.contains('popped'))spray(pb);pb.classList.toggle('popped');popTick();const all=[...document.querySelectorAll('.pb')];if(all.every(b=>b.classList.contains('popped')))all.forEach((b,i)=>setTimeout(()=>b.classList.remove('popped'),300+i*40));return}
  const pn=t.closest('[data-pen]');if(pn){pen.c=pn.dataset.pen;pen.erase=false;document.querySelectorAll('.pen').forEach(b=>b.classList.toggle('on',b===pn));return}
